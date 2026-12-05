@@ -5,13 +5,13 @@
 // 新增节点只需新建目录；概念图的边完全由各节点的 requires 决定。
 import type { Fig } from "@/engine/fig";
 
-export interface NarrationLine {
+interface NarrationLine {
   /** 场景内第几秒开始念 */
   at: number;
   text: string;
 }
 
-export interface SceneSpec {
+interface SceneSpec {
   /** 对应 scenes.ts 里导出的函数名 */
   id: string;
   /** 节点有多段场景时，显示在分段按钮上 */
@@ -21,7 +21,7 @@ export interface SceneSpec {
   narration: NarrationLine[];
 }
 
-export interface NodeSpec {
+interface NodeSpec {
   title: string;
   /** 概念图上显示的文字，可用 \n 换行 */
   label: string;

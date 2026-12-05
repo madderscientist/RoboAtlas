@@ -14,7 +14,7 @@ function interp(x: number, xs: number[], ys: number[]): number {
   return ys[ys.length - 1];
 }
 
-export interface Part {
+interface Part {
   id: string;
   name?: string;
   fn: Scene;
@@ -27,7 +27,7 @@ export interface Part {
   length: number;
 }
 
-export interface Segment {
+interface Segment {
   text: string;
   dur: number;
   part: Part;

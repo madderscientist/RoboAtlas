@@ -3,7 +3,7 @@ import type { Vec } from "@/engine/fig";
 import { add, inv2, matvec, simulate, sub, transpose } from "@/engine/math";
 import { bias2, fk2, jac2, jdot2, mass2 } from "./arm2";
 
-export interface ImpFrame { q: Vec; p: Vec; a: Vec; tau: Vec; ext: Vec }
+interface ImpFrame { q: Vec; p: Vec; a: Vec; tau: Vec; ext: Vec }
 
 /** 按各关节自己的惯量取阻尼：d_i = 2ζ√(k_i·M_ii)，M_ii 取给定姿态中最大的 */
 export const damping = (K: Vec, zeta: number, poses: Vec[]): Vec =>

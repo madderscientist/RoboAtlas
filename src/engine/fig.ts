@@ -4,26 +4,26 @@ import katex from "katex";
 import { notation } from "./notation";
 
 const W = 1280, H = 720;
-export const PT = H / (7.2 * 72);
+const PT = H / (7.2 * 72);
 
 /** "k"、"#rrggbb" 或 [r, g, b]（0..1） */
 export type Color = string | readonly number[];
 export type Vec = number[];
-export type LineStyle = "-" | "--" | ":" | "-.";
+type LineStyle = "-" | "--" | ":" | "-.";
 type HAlign = "left" | "center" | "right";
 type VAlign = "top" | "center" | "bottom" | "baseline";
 
-export interface BoxOpts { fc?: Color; ec?: Color; lw?: number; pad?: number }
+interface BoxOpts { fc?: Color; ec?: Color; lw?: number; pad?: number }
 export interface TextOpts {
   size?: number; color?: Color; alpha?: number; ha?: HAlign; va?: VAlign; weight?: "bold"; box?: BoxOpts; linespacing?: number;
 }
-export interface Brace { i: number; label: string; color: Color; alpha?: number; drop?: number; size?: number }
-export interface EqOpts { size?: number; alpha?: number; braces?: Brace[] }
-export interface StrokeOpts { color?: Color; lw?: number; alpha?: number; ls?: LineStyle; cap?: CanvasLineCap }
-export interface ShapeOpts { fc?: Color | null; ec?: Color; lw?: number; alpha?: number; ls?: LineStyle }
-export interface RectOpts extends ShapeOpts { fill?: boolean; hatch?: boolean }
-export interface ArrowOpts { lw?: number; ms?: number; alpha?: number; ls?: LineStyle }
-export interface DotOpts { color?: Color; ms?: number; alpha?: number }
+interface Brace { i: number; label: string; color: Color; alpha?: number; drop?: number; size?: number }
+interface EqOpts { size?: number; alpha?: number; braces?: Brace[] }
+interface StrokeOpts { color?: Color; lw?: number; alpha?: number; ls?: LineStyle; cap?: CanvasLineCap }
+interface ShapeOpts { fc?: Color | null; ec?: Color; lw?: number; alpha?: number; ls?: LineStyle }
+interface RectOpts extends ShapeOpts { fill?: boolean; hatch?: boolean }
+interface ArrowOpts { lw?: number; ms?: number; alpha?: number; ls?: LineStyle }
+interface DotOpts { color?: Color; ms?: number; alpha?: number }
 
 type TextItem = TextOpts & { kind: "t"; x: number; y: number; s: string };
 type EqItem = EqOpts & { kind: "eq"; x: number; y: number; pieces: [string, Color][]; va: VAlign };
@@ -42,7 +42,7 @@ const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;"
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c]);
 
 /** "文字 $公式$" → HTML（公式用 KaTeX），结果缓存 */
-export function rich(s: string): string {
+function rich(s: string): string {
   let html = richCache.get(s);
   if (html !== undefined) return html;
   html = s.split(/(\$[^$]*\$)/).map((part) => {

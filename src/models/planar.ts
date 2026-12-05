@@ -68,7 +68,7 @@ export function selfMotion(L: Vec, q0: Vec, steps: number, h: number): Vec[] {
   return [...walk(-1).reverse(), q0, ...walk(1)];
 }
 
-export interface ChainOpts { alpha?: number; color?: Color; lw?: number; base?: boolean }
+interface ChainOpts { alpha?: number; color?: Color; lw?: number; base?: boolean }
 
 /** 基座：原点下方的三角形 */
 export const drawBase = (ax: Panel, alpha = 1) => ax.polygon([[-0.13, -0.11], [0.13, -0.11], [0, 0]], { fc: "#bbbbbb", ec: "#888888", alpha });

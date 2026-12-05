@@ -28,7 +28,7 @@ export const P = data as { lambda: Mat; names: string[]; perc_y_offset: Vec } & 
 
 export const at = (name: string) => P.names.indexOf(name);
 
-export function piperPose(mode: Mode, progress: number): number {
+function piperPose(mode: Mode, progress: number): number {
   const prog = P[mode].progress;
   return Math.min(searchsorted(prog, progress), prog.length - 1);
 }
