@@ -3,7 +3,7 @@ import { BLUE, boxed, caption, chart, fmt, GRAY, GREEN, header, ORANGE, PURPLE, 
 import type { Fig, Vec } from "@/engine/fig";
 import { add, clamp, deg, dot, ease, eig2sym, fade, inv2, linspace, type Mat, matmul, matvec, mul, norm, sub, transpose, unit } from "@/engine/math";
 import { arm2Canvas, drawArm2, fk2, ik2, jac2 } from "@/models/arm2";
-import { drawChain, ikStep, jacN, L3, pinv, target, tipN } from "@/models/planar";
+import { drawChain, L3, pinv, selfMotion, target, tipN } from "@/models/planar";
 
 const { sin, cos, PI } = Math;
 
@@ -11,30 +11,7 @@ const { sin, cos, PI } = Math;
 
 const QREF: Vec = [1.2, -1.2, -0.6];
 const P_FIX = tipN(L3, QREF);
-
-/** 2×3 雅可比的零空间方向（两行的叉积） */
-function nullDir(q: Vec): Vec {
-  const [[a, b, c], [d, e, f]] = jacN(L3, q);
-  return unit([b * f - c * e, c * d - a * f, a * e - b * d]);
-}
-
-/** 末端固定在 P_FIX，沿零空间往两边各走 steps 步：[-steps, …, 0 (= QREF), …, +steps] */
-function selfMotion(steps: number, h: number): Vec[] {
-  const walk = (sign: number) => {
-    const out: Vec[] = [];
-    let q = QREF, prev = mul(nullDir(QREF), sign);
-    for (let k = 0; k < steps; k++) {
-      let n = nullDir(q);
-      if (dot(n, prev) < 0) n = mul(n, -1);
-      prev = n;
-      q = ikStep(L3, add(q, mul(n, h)), P_FIX, 0);
-      out.push(q);
-    }
-    return out;
-  };
-  return [...walk(-1).reverse(), QREF, ...walk(1)];
-}
-const SELF = selfMotion(60, 0.02);
+const SELF = selfMotion(L3, QREF, 60, 0.02);
 
 export function ik_redundant(fig: Fig, t: number, T: number, part: string) {
   header(fig, part, "冗余：关节比任务多");

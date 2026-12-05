@@ -1,7 +1,7 @@
 // N 连杆平面臂：正运动学、雅可比、画法，以及数值 IK 的一步（伪逆 / 阻尼最小二乘 / 零空间）
 import { GRAY } from "@/engine/draw";
 import type { Color, Panel, Vec } from "@/engine/fig";
-import { add, inv2, last, type Mat, matmul, matvec, sub, transpose } from "@/engine/math";
+import { add, dot, inv2, last, type Mat, matmul, matvec, mul, sub, transpose, unit } from "@/engine/math";
 
 /** IK 章节用的三连杆 */
 export const L3: Vec = [0.8, 0.6, 0.45];
@@ -42,6 +42,30 @@ export function ikStep(L: Vec, q: Vec, target: Vec, lam: number, dq0?: Vec): Vec
   let dq = matvec(Jp, sub(target, tipN(L, q)));
   if (dq0) dq = add(dq, sub(dq0, matvec(Jp, matvec(J, dq0))));
   return add(q, dq);
+}
+
+/** 三连杆 2×3 雅可比的零空间方向（两行的叉积，单位向量） */
+export function nullDir(L: Vec, q: Vec): Vec {
+  const [[a, b, c], [d, e, f]] = jacN(L, q);
+  return unit([b * f - c * e, c * d - a * f, a * e - b * d]);
+}
+
+/** 末端固定，从 q0 沿零空间往两边各走 steps 步：[-steps, …, 0 (= q0), …, +steps] */
+export function selfMotion(L: Vec, q0: Vec, steps: number, h: number): Vec[] {
+  const fixed = tipN(L, q0);
+  const walk = (sign: number) => {
+    const out: Vec[] = [];
+    let q = q0, prev = mul(nullDir(L, q0), sign);
+    for (let k = 0; k < steps; k++) {
+      let n = nullDir(L, q);
+      if (dot(n, prev) < 0) n = mul(n, -1);
+      prev = n;
+      q = ikStep(L, add(q, mul(n, h)), fixed, 0);
+      out.push(q);
+    }
+    return out;
+  };
+  return [...walk(-1).reverse(), q0, ...walk(1)];
 }
 
 export interface ChainOpts { alpha?: number; color?: Color; lw?: number; base?: boolean }
