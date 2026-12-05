@@ -76,10 +76,11 @@ export function lambda_energy(fig: Fig, t: number, T: number, part: string) {
   const x = 0.40;
   txt(fig, x, 0.79, "动能（关节视角）：", 18, fade(t, 0.5));
   txt(fig, x + 0.19, 0.79, "$E = \\frac{1}{2}\\,\\dot q^\\top M\\,\\dot q$", 24, fade(t, 0.5));
-  txt(fig, x, 0.715, "代入 $\\dot q = J^{-1}v$：", 18, fade(t, 2.0));
-  txt(fig, x + 0.02, 0.64, "$E = \\frac{1}{2}\\,v^\\top(J^{-\\top}M\\,J^{-1})\\,v = \\frac{1}{2}\\,v^\\top\\Lambda\\,v$", 24, fade(t, 3.0));
-  txt(fig, x, 0.565, "⇒ $\\Lambda$ 就是“从末端看过去”的质量（像 $\\frac{1}{2}m\\mathit{v}^2$ 里的 $m$）", 17, fade(t, 5.0), GREEN);
-  txt(fig, x, 0.505, "对角元：沿该方向的“质量”；非对角元：不同方向之间的耦合", 15, fade(t, 6.5), "#444444");
+  txt(fig, x, 0.72, "末端速度记作 $v$（即 $\\dot p$），$J$ 可逆时代入 $\\dot q = J^{-1}v$：", 18, fade(t, 2.0));
+  txt(fig, x + 0.02, 0.65, "$E = \\frac{1}{2}\\,v^\\top(J^{-\\top}M\\,J^{-1})\\,v = \\frac{1}{2}\\,v^\\top\\Lambda\\,v$", 24, fade(t, 3.0));
+  txt(fig, x + 0.02, 0.585, "（$J^{-\\top}M\\,J^{-1} = (J\\,M^{-1}J^\\top)^{-1}$，就是上一幕的 $\\Lambda$）", 13, fade(t, 3.5), "#666666");
+  txt(fig, x, 0.535, "⇒ $\\Lambda$ 就是“从末端看过去”的质量（像 $\\frac{1}{2}m\\mathit{v}^2$ 里的 $m$）", 17, fade(t, 5.0), GREEN);
+  txt(fig, x, 0.485, "对角元：沿该方向的“质量”；非对角元：不同方向之间的耦合", 15, fade(t, 6.5), "#444444");
   txt(fig, x, 0.43, "例：棍子，用底部位置 $x_T$ 和倾角 $\\theta$ 描述（小角度）", 17, fade(t, 9.0));
   txt(fig, x + 0.02, 0.36, "$x_C = x_T - c\\,\\theta$", 22, fade(t, 10.0));
   txt(fig, x + 0.22, 0.36, "$\\Rightarrow\\ E = \\frac{1}{2}m(\\dot x_T - c\\,\\dot\\theta)^2 + \\frac{1}{2}I_C\\,\\dot\\theta^2$", 22, fade(t, 11.0));

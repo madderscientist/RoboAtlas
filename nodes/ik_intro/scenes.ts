@@ -115,7 +115,7 @@ export function ik_analytic(fig: Fig, t: number, T: number, part: string) {
   } else if (t < 14.5) {
     caption(fig, "余弦定理给出 $\\cos q_2$，正负两个 $q_2$ 对应两个解（灰、蓝）；\n再用两个角相减得到 $q_1$（以灰色的解为例）。");
   } else if (t < 19.0) {
-    caption(fig, "目标太远时 $|\\cos q_2| > 1$，arccos 没有意义：够不着，无解。");
+    caption(fig, "目标太远或太近时 $|\\cos q_2| > 1$，arccos 没有意义：够不着，无解。");
   } else {
     caption(fig, "解析解又快又准，但要针对具体构型推导；构型一般、或者关节冗余时，就要用数值方法。");
   }

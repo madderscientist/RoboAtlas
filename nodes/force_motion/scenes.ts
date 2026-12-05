@@ -16,14 +16,15 @@ export function dynamics(fig: Fig, t: number, T: number, part: string) {
   ax.arrow([bottom[0] - 0.45, bottom[1]], [0.4, 0], RED, { lw: 4, ms: 24, alpha: fade(t, 1.0) });
   ax.text(bottom[0] - 0.4, bottom[1] + 0.07, "$F$", { color: RED, size: 24, alpha: fade(t, 1.0) });
   ax.line([[-0.9, STICK[0][2] - 0.6], [1.1, STICK[0][2] - 0.6]], { ls: ":", color: "#bbbbbb", lw: 1 });
-  txt(fig, 0.58, 0.78, "机械臂能自由运动时：", 19, fade(t, 0.3));
+  txt(fig, 0.58, 0.78, "机械臂从静止出发、能自由运动时：", 19, fade(t, 0.3));
   txt(fig, 0.60, 0.71, "$M(q)\\,\\ddot q = \\tau = J^\\top F$", 24, fade(t, 1.0));
   txt(fig, 0.60, 0.655, "$M$：关节空间质量矩阵，$\\ddot q$：关节角加速度，$\\tau$：关节力矩", 13, fade(t, 1.0), "#444444");
   txt(fig, 0.60, 0.595, "$\\ddot p = J\\,M^{-1}J^\\top F = \\Lambda^{-1} F$", 24, fade(t, 2.0));
   txt(fig, 0.60, 0.53, "$\\Lambda$：末端“感觉到”的质量（是个矩阵）", 17, fade(t, 3.0), "#444444");
   txt(fig, 0.58, 0.42, "推棍子底部：力穿过底部 → 对底部没有力矩", 18, fade(t, 6.0));
   txt(fig, 0.58, 0.345, "可质心在上方，惯性力 $-m\\ddot x$ 绕底部有力矩：", 18, fade(t, 8.0));
-  txt(fig, 0.60, 0.26, "$\\mathit{J}_T\\,\\ddot\\theta \\;=\\; m\\,c\\,\\ddot x_T$", 24, fade(t, 9.5));
+  txt(fig, 0.60, 0.26, "$I_T\\,\\ddot\\theta \\;=\\; m\\,c\\,\\ddot x_T$", 24, fade(t, 9.5));
+  txt(fig, 0.80, 0.26, "$I_T$：绕底部的转动惯量", 14, fade(t, 9.5), "#666666");
   txt(fig, 0.60, 0.195, "（$T$：被推的底部，$c$：质心到底部的距离，$\\theta$ 逆时针为正）", 14, fade(t, 9.5), "#666666");
   if (t < 6) {
     caption(fig, "想象太空里竖着一根棍子（没有重力），只在它的底部水平地推（就像推扫帚底部）：", fade(t, 0.3));

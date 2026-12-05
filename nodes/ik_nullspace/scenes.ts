@@ -137,7 +137,7 @@ export function ik_practice(fig: Fig, t: number, T: number, part: string) {
   /** [文字, 字号, 出现时刻] */
   const lines: [string, number, number][] = [
     ["零空间拉回参考姿态：", 20, 0.5],
-    ["•  一直拉 + 阻尼：拉力会“漏”到末端，稳态误差、收敛不了", 17, 1.5],
+    ["•  阻尼伪逆投影 + 一直拉：拉力会“漏”到末端，稳态误差、收敛不了", 17, 1.5],
     ["•  加死区：偏离超过阈值 $d_0$ 才拉，偏得越远拉得越用力", 17, 11.0],
     ["•  只拉和肘有关的几个关节；个别关节可以无条件加偏好", 17, 14.0],
     ["约束：", 20, 19.0],
@@ -159,12 +159,14 @@ export function ik_practice(fig: Fig, t: number, T: number, part: string) {
   c.text(0.62, 0.68, "一直拉", { size: 13, color: GRAY, ha: "right", alpha: a });
   c.text(0.17, 0.03, "死区", { size: 13, color: GREEN, ha: "center", va: "bottom", alpha: a });
   if (t < 11) {
-    caption(fig, "带阻尼时 $\\mathbf{I} - J^+J$ 不是严格的零空间投影，一直拉，拉力会漏到末端：末端停在目标旁边。", fade(t, 0.3));
+    caption(fig, "工程上投影常用带阻尼的伪逆 $J^{+}_{\\lambda} = J^\\top(JJ^\\top + \\lambda^2\\mathbf{I})^{-1}$ 来算，这时 $J(\\mathbf{I} - J^{+}_{\\lambda}J) \\ne 0$：\n" +
+      "一直拉，拉力会漏到末端，末端停在目标旁边。", fade(t, 0.3));
   } else if (t < 19) {
-    caption(fig, "偏离不大时不拉，偏得越远拉得越用力；只拉和肘有关的关节，别的关节专心跟踪目标。");
+    caption(fig, "偏离不大时不拉，偏得越远拉得越用力；只拉和肘有关的关节，别的关节专心跟踪目标。\n" +
+      "个别关节还可以无条件加偏好，比如让大臂别往身体里收，避免手肘撞到身体。");
   } else if (t < 29.5) {
     caption(fig, "电机有最大速度：一帧之内每个关节最多转 $\\dot{\\mathit{q}}_{i,\\max}\\,\\Delta t$，\n在这个范围里找离 IK 解最近的姿态，下一帧继续追。");
   } else {
-    caption(fig, "位置和姿态量纲不同，加权后够不着时先保证位置。\n还可以对个别关节无条件加偏好，比如让大臂别往身体里收，避免手肘撞到身体。");
+    caption(fig, "位置和姿态量纲不同，加权后够不着时先保证位置。");
   }
 }

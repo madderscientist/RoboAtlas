@@ -106,7 +106,7 @@ export function ik_iterate(fig: Fig, t: number, T: number, part: string) {
   }
   const c = errChart(fig, [0.83, 0.47, 0.13, 0.25], 5, fade(t, 1.0));
   c.line(NEWTON.slice(0, n + 1).map((q, k) => [k, lg(err(q))]), { color: ORANGE, lw: 2 });
-  NEWTON.slice(0, n + 1).forEach((q, k) => c.dot([k, lg(err(q))], { color: ORANGE, ms: 5 }));
+  NEWTON.slice(0, n + 1).forEach((q, k) => c.dot([k, lg(err(q))], { color: ORANGE, ms: 5, alpha: fade(t, 1.0) }));
   txt(fig, 0.58, 0.37, "蓝色：只在计算里“试走”，真机（灰）还没动", 16, fade(t, 11.0), BLUE);
   txt(fig, 0.58, 0.31, "算准了再执行；每个控制周期都从当前姿态重新迭代 → 闭环", 16, fade(t, 14.0));
   txt(fig, 0.58, 0.22, "关节限位：每步后 $q \\leftarrow \\operatorname{clip}(q,\\ q_{\\min},\\ q_{\\max})$", 17, fade(t, 22.5));
@@ -153,8 +153,8 @@ export function ik_transpose(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.565, "末端和目标之间挂一根弹簧 $F = k\\,e$：", 17, fade(t, 12.0));
   txt(fig, 0.60, 0.50, "$\\tau = J^\\top F$ 把手臂拉向目标（见「力的映射」）", 17, fade(t, 13.0), RED);
   const c = errChart(fig, [0.62, 0.20, 0.34, 0.21], 100, fade(t, 2.0));
-  c.line(NEWTON.map((qk, k) => [k, lg(err(qk))]), { color: ORANGE, lw: 2 });
-  c.line(JT.slice(0, drawn + 1).map((qk, k) => [k, lg(err(qk))]), { color: GREEN, lw: 2 });
+  c.line(NEWTON.map((qk, k) => [k, lg(err(qk))]), { color: ORANGE, lw: 2, alpha: fade(t, 2.0) });
+  c.line(JT.slice(0, drawn + 1).map((qk, k) => [k, lg(err(qk))]), { color: GREEN, lw: 2, alpha: fade(t, 2.0) });
   c.text(8, -3.3, "牛顿法", { size: 12, color: ORANGE, alpha: fade(t, 2.0) });
   c.text(55, -1.2, "转置法 $\\alpha = 0.1$", { size: 12, color: GREEN, alpha: fade(t, 2.0) });
   const fast = fade(t, 21.5);

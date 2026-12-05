@@ -64,8 +64,9 @@ export function null_what(fig: Fig, t: number, T: number, part: string) {
   // 拆分部分用到右侧的空间，维数那几行先淡出
   const keep = 1 - fade(t, 21.0);
   txt(fig, 0.60, 0.645, "三连杆：$J$ 是 2×3，零空间是 1 维的一条线", 16, fade(t, 13.0) * keep);
-  txt(fig, 0.60, 0.595, "→ 三个关节按固定比例 $n$ 一起转（或反过来）", 15, fade(t, 15.0) * keep, GREEN);
-  txt(fig, 0.60, 0.545, "维数 = 关节数 − 任务维数（六轴做 6 维任务：0；七轴：1）", 14, fade(t, 17.0) * keep, "#555555");
+  txt(fig, 0.60, 0.595, "→ 三个关节按比例 $n$ 一起转（$n$ 随姿态变）", 15, fade(t, 15.0) * keep, GREEN);
+  txt(fig, 0.60, 0.545, "非奇异时：维数 = 关节数 − 任务维数", 14, fade(t, 17.0) * keep, "#555555");
+  txt(fig, 0.60, 0.50, "（六轴做 6 维任务：0；七轴：1）", 14, fade(t, 17.0) * keep, "#555555");
   txt(fig, 0.58, 0.645, "随便转一下 $\\delta q$：末端位移 $J\\,\\delta q$", 16, fade(t, 22.0), RED);
   txt(fig, 0.58, 0.585, "用最省的方式重做一遍：$J^{+}(J\\,\\delta q)$", 16, fade(t, 27.0), BLUE);
   txt(fig, 0.60, 0.535, "同样的末端位移，关节转得最少（伪逆 = 最小范数解）", 14, fade(t, 30.0), "#555555");
@@ -79,7 +80,7 @@ export function null_what(fig: Fig, t: number, T: number, part: string) {
   if (t < 13) {
     caption(fig, "上一节的自运动：末端（橙色十字）不动，手臂还能扭。\n这些不移动末端的关节运动，就是雅可比 $J$ 的零空间。", fade(t, 0.3));
   } else if (t < 22) {
-    caption(fig, "三连杆只有一个这样的方向 $n$：三个关节按固定比例一起转（绿色弧箭头），末端原地不动。");
+    caption(fig, "三连杆在每个姿态只有一个这样的方向 $n$：三个关节按这个比例一起转一点（绿色弧箭头），末端不动。\n转过之后姿态变了，$n$ 也跟着变（看左上角的数值）。");
   } else if (t < 27) {
     caption(fig, `红：随便转一下（${DELTA_DEG.map((d) => (d > 0 ? "+" : "−") + Math.abs(d) + "°").join("、")}），末端跑了。这个 $\\delta q$ 怎么拆？`);
   } else if (t < 42.5) {
