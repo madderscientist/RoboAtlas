@@ -36,6 +36,18 @@ export function eig2sym(M: Mat): [number, number] {
   return [m - r, m + r];
 }
 
+/** 关键帧动画：keys = [[时刻, 值], …]（时刻递增），相邻关键帧之间缓动插值 */
+export function track(t: number, keys: [number, Vec][]): Vec {
+  for (let k = 1; k < keys.length; k++) {
+    const [t1, v1] = keys[k];
+    if (t < t1) {
+      const [t0, v0] = keys[k - 1];
+      return add(v0, mul(sub(v1, v0), ease((t - t0) / (t1 - t0))));
+    }
+  }
+  return last(keys)[1];
+}
+
 /** 第一个 ≥ value 的下标（同 np.searchsorted） */
 export function searchsorted(arr: number[], value: number): number {
   let lo = 0, hi = arr.length;

@@ -21,6 +21,20 @@ export function jac2(q: Vec): Mat {
   return [[-L1 * s1 - L2 * s12, -L2 * s12], [L1 * c1 + L2 * c12, L2 * c12]];
 }
 
+/** J 对时间的导数（v 为关节速度） */
+export function jdot2(q: Vec, v: Vec): Mat {
+  const s1 = sin(q[0]), c1 = cos(q[0]), s12 = sin(q[0] + q[1]), c12 = cos(q[0] + q[1]), w = v[0] + v[1];
+  return [[-L1 * c1 * v[0] - L2 * c12 * w, -L2 * c12 * w], [-L1 * s1 * v[0] - L2 * s12 * w, -L2 * s12 * w]];
+}
+
+/** 解析 IK（余弦定理）：elbow = +1 取 q2 > 0 的解，-1 取 q2 < 0 的解；够不着时返回 null */
+export function ik2(p: Vec, elbow: 1 | -1 = 1): Vec | null {
+  const c2 = (p[0] ** 2 + p[1] ** 2 - L1 ** 2 - L2 ** 2) / (2 * L1 * L2);
+  if (Math.abs(c2) > 1) return null;
+  const q2 = elbow * Math.acos(c2);
+  return [Math.atan2(p[1], p[0]) - Math.atan2(L2 * sin(q2), L1 + L2 * cos(q2)), q2];
+}
+
 /** 两连杆（均匀细杆，各 1 kg）的关节空间质量矩阵 */
 export function mass2(q: Vec): Mat {
   const lc1 = L1 / 2, lc2 = L2 / 2, i1 = L1 ** 2 / 12, i2 = L2 ** 2 / 12, c2 = cos(q[1]);

@@ -2,7 +2,7 @@
 // 带数字或 x/y/z 下标的是分量（标量），但 J_1、J_2 是雅可比的列（向量）。个别地方要按标量显示时写 \mathit{v}。
 const VECTORS = new Set(["q", "F", "v", "a", "p", "h", "e", "r", "\\tau"]);
 const MATRICES = new Set(["J", "M", "K", "D", "\\Lambda"]);
-const VERBATIM = new Set(["\\vec", "\\mathbf", "\\boldsymbol", "\\mathit", "\\mathrm", "\\text"]);
+const VERBATIM = new Set(["\\vec", "\\mathbf", "\\boldsymbol", "\\mathit", "\\mathrm", "\\text", "\\operatorname"]);
 
 function groupEnd(tokens: string[], j: number): number {
   if (tokens[j] !== "{") return j;

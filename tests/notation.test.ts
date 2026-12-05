@@ -23,6 +23,7 @@ describe("记号约定", () => {
   it("\\mathit{} 和 \\mathrm{} 里的内容原样保留", () => {
     expect(notation("\\frac{1}{2} m \\mathit{v}^2")).toBe("\\frac{1}{2} m \\mathit{v}^2");
     expect(notation("3\\ \\mathrm{N\\cdot m}")).toBe("3\\ \\mathrm{N\\cdot m}");
+    expect(notation("\\operatorname{atan2}(y, x)")).toBe("\\operatorname{atan2}(y, x)");
   });
 
   it("命令名里的字母不受影响", () => {

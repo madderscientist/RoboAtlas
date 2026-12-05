@@ -10,7 +10,7 @@ const SYMBOLS: [string, string, string, string][] = [
   ["$\\dot q,\\ \\ddot q$", "关节角速度、关节角加速度", "6", BLUE],
   ["$\\tau$", "关节力矩（电机输出的扭矩）", "6", BLUE],
   ["$M(q)$", "关节空间质量矩阵：动能 $= \\frac{1}{2}\\,\\dot q^\\top M\\,\\dot q$", "6×6", BLUE],
-  ["$h(q,\\dot q)$", "重力 + 科氏力/离心力（不加速也要出的力矩）", "6", BLUE],
+  ["$h(q,\\dot q)$", "科氏力/离心力（不加速也要出的力矩）", "6", BLUE],
   ["$J(q)$", "雅可比：$v = J\\,\\dot q$（连接两个空间）", "6×6", PURPLE],
   ["$v = [\\dot p;\\ \\vec\\omega]$", "末端速度：平移 3 维 + 角速度 3 维", "6", GREEN],
   ["$a = \\dot v$", "末端加速度（我们想要的）", "6", GREEN],
@@ -30,6 +30,7 @@ export function osc_symbols(fig: Fig, t: number, T: number, part: string) {
     txt(fig, 0.27, y, meaning, 17, a);
     txt(fig, 0.86, y, dim, 17, a, "#555555");
   });
+  txt(fig, 0.07, 0.165, "约定：全图都在太空里，无重力、无摩擦（真机上只是多补几项力矩，算法不变）", 14, fade(t, 6.5), "#666666");
   if (t < 9) {
     caption(fig, "OSC（Operational Space Control，操作空间控制）：直接规定末端要多大的加速度，\n" +
       "再算出每个关节该出的力矩。先认识要用到的符号：", fade(t, 0.3));
@@ -81,15 +82,15 @@ export function osc_step2(fig: Fig, t: number, T: number, part: string) {
     size: 28, alpha: fade(t, 2.0),
     braces: [
       { i: 1, label: "让关节加速所需的力矩", color: BLUE, alpha: fade(t, 3.5) },
-      { i: 3, label: "重力 + 科氏力/离心力（先抵消掉）", color: ORANGE, alpha: fade(t, 5.0), drop: 0.075 },
+      { i: 3, label: "科氏力/离心力（先抵消掉）", color: ORANGE, alpha: fade(t, 5.0), drop: 0.075 },
     ],
   });
   txt(fig, 0.08, 0.40, "把第 1 步的 $\\ddot q = J^{-1}(a - \\dot J\\dot q)$ 代进去：", 19, fade(t, 7.5));
   boxed(fig, 0.12, 0.28, "$\\tau = M\\,J^{-1}\\,(a - \\dot J\\,\\dot q) + h$", 32, GREEN, fade(t, 9.0));
   txt(fig, 0.62, 0.28, "← 这就是 OSC！", 24, fade(t, 10.0), GREEN);
-  txt(fig, 0.12, 0.18, "（无重力、从静止出发时 $h = 0$、$\\dot J\\dot q = 0$，只剩 $\\tau = M\\,J^{-1}a$）", 15, fade(t, 11.0), "#666666");
+  txt(fig, 0.12, 0.18, "（从静止出发时 $h = 0$、$\\dot J\\dot q = 0$，只剩 $\\tau = M\\,J^{-1}a$）", 15, fade(t, 11.0), "#666666");
   if (t < 7.5) {
-    caption(fig, "关节空间的动力学方程，就是关节版的 $F = ma$：\n质量矩阵 $M$ × 关节加速度，再加上重力和科氏力 $h$。", fade(t, 0.3));
+    caption(fig, "关节空间的动力学方程，就是关节版的 $F = ma$：\n质量矩阵 $M$ × 关节加速度，再加上科氏力/离心力 $h$。", fade(t, 0.3));
   } else {
     caption(fig, "想要的末端加速度 $a$ → 第 1 步换算成关节加速度 → 第 2 步乘上质量、补上 $h$ → 关节力矩。\n" +
       "这就是操作空间控制（OSC）。");

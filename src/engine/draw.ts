@@ -43,6 +43,15 @@ export function matrix(fig: Fig, x: number, y: number, rows: string[][], colw: n
   }
 }
 
+/** 小坐标图：画左、下两条坐标轴和轴标签，返回数据坐标子图（不等比例、不裁剪） */
+export function chart(fig: Fig, rect: Vec, xlim: Vec, ylim: Vec, xlabel: string, ylabel: string, alpha = 1): Panel {
+  const ax = fig.panel(rect, xlim, ylim, false);
+  ax.line([[xlim[0], ylim[1]], [xlim[0], ylim[0]], [xlim[1], ylim[0]]], { color: "#888888", lw: 1.2, alpha });
+  ax.text(xlim[1], ylim[0], xlabel, { size: 13, color: "#666666", ha: "right", va: "top", alpha });
+  ax.text(xlim[0], ylim[1], ylabel, { size: 13, color: "#666666", va: "bottom", alpha });
+  return ax;
+}
+
 /** 带边框的重点公式 */
 export function boxed(fig: Fig, x: number, y: number, s: string, size: number, color: Color, alpha: number) {
   if (alpha > 0) fig.text(x, y, s, { size, alpha, color, va: "center", box: { fc: "#fff", ec: color, lw: 2, pad: 0.4 } });

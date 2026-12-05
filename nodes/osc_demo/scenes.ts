@@ -75,7 +75,7 @@ export function osc_piper(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.61, 0.575, "想要 $a = [1,\\ 0,\\ 0]$ m/s²（只沿 $x$ 平移）", 16, fade(t, 2.5));
   txt(fig, 0.61, 0.505, `$F = \\Lambda a = (${fmt(fx, 2)}\\ \\mathrm{N},\\ ${fmt(fz, 2)}\\ \\mathrm{N},\\ ${fmt(my, 2)}\\ \\mathrm{N\\cdot m})$`, 16, fade(t, 4.0), GREEN);
   txt(fig, 0.61, 0.44, `= 向下斜 ${fmt(tilt)}° 的力，穿过 TCP 上方 ${Math.round(height * 1000)} mm`, 15, fade(t, 6.0), GREEN);
-  txt(fig, 0.61, 0.385, "（从静止出发 $\\dot J\\dot q = 0$；无重力 $h = 0$）", 13, fade(t, 6.0), "#666666");
+  txt(fig, 0.61, 0.385, "（从静止出发：$\\dot J\\dot q = 0$、$h = 0$）", 13, fade(t, 6.0), "#666666");
   const rot = P.osc.rot[i];
   const dq = P.osc.q[i].map((v, k) => deg(v - P.osc.q[0][k]));
   txt(fig, 0.61, 0.30, `末端行程 ${fmt(progress * 1000)} mm    偏转 ${fmt(rot, 2)}°`, 18, fade(t, 10.0));
