@@ -1,0 +1,48 @@
+// 数学小工具：缓动、角度、向量与小矩阵（数组表示，长度不限）
+import type { Vec } from "./fig";
+
+export type Mat = number[][];
+
+export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+/** 从 start 秒开始、dur 秒内由 0 渐变到 1 */
+export const fade = (t: number, start: number, dur = 0.6) => clamp((t - start) / dur, 0, 1);
+export const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u, 0, 1));
+export const deg = (r: number) => (r * 180) / Math.PI;
+export const rad = (d: number) => (d * Math.PI) / 180;
+export const linspace = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, k) => a + ((b - a) * k) / (n - 1));
+export const last = <T>(arr: readonly T[]): T => arr[arr.length - 1];
+
+export const add = (a: Vec, b: Vec): Vec => a.map((v, k) => v + b[k]);
+export const sub = (a: Vec, b: Vec): Vec => a.map((v, k) => v - b[k]);
+export const mul = (a: Vec, s: number): Vec => a.map((v) => v * s);
+export const dot = (a: Vec, b: Vec) => a.reduce((s, v, k) => s + v * b[k], 0);
+export const norm = (a: Vec) => Math.hypot(...a);
+export const unit = (a: Vec) => mul(a, 1 / norm(a));
+export const matvec = (M: Mat, v: Vec): Vec => M.map((row) => dot(row, v));
+export const transpose = (M: Mat): Mat => M[0].map((_, j) => M.map((row) => row[j]));
+export const matmul = (A: Mat, B: Mat): Mat => A.map((row) => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+export const col = (M: Mat, j: number): Vec => M.map((row) => row[j]);
+
+export function inv2(M: Mat): Mat {
+  const [[a, b], [c, d]] = M;
+  const det = a * d - b * c;
+  return [[d / det, -b / det], [-c / det, a / det]];
+}
+
+/** 2×2 对称矩阵的特征值（升序） */
+export function eig2sym(M: Mat): [number, number] {
+  const [[a, b], [, d]] = M;
+  const m = (a + d) / 2, r = Math.hypot((a - d) / 2, b);
+  return [m - r, m + r];
+}
+
+/** 第一个 ≥ value 的下标（同 np.searchsorted） */
+export function searchsorted(arr: number[], value: number): number {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid] < value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}

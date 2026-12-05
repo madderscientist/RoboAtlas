@@ -1,0 +1,81 @@
+:root {
+  --ink: #222;
+  --muted: #777;
+  --line: #ddd;
+  --accent: #1f77b4;
+  --done: #2ca02c;
+  font-family: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #fafafa; }
+[hidden] { display: none !important; }
+
+.topbar {
+  display: flex; align-items: baseline; gap: 16px;
+  padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 22px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.tagline { color: var(--muted); font-size: 14px; }
+
+/* ---------- 概念图 ---------- */
+#graph-view { display: flex; height: calc(100vh - 52px); }
+#graph { flex: 1; min-width: 0; background: #fff; }
+#path { width: 320px; padding: 16px 20px; border-left: 1px solid var(--line); overflow-y: auto; background: #fcfcfc; }
+#path h2 { font-size: 16px; margin: 0 0 10px; }
+#path ol { padding-left: 20px; margin: 0; }
+#path li { margin: 0 0 12px; }
+#path a { color: var(--accent); text-decoration: none; font-weight: 600; }
+#path a:hover { text-decoration: underline; }
+#path .summary { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+#path .done::after { content: " ✓"; color: var(--done); }
+.hint { color: var(--muted); font-size: 13px; }
+
+/* ---------- 节点页 ---------- */
+#node-view { padding: 10px 20px 20px; max-width: calc((100vh - 230px) * 16 / 9 + 40px); margin: 0 auto; }
+.node-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.node-head h1 { font-size: 20px; margin: 0; }
+.back { color: var(--accent); text-decoration: none; }
+#node-links { color: var(--muted); font-size: 14px; }
+#node-links a { color: var(--accent); text-decoration: none; margin: 0 4px; }
+
+#stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#overlay { position: absolute; inset: 0; pointer-events: none; --u: 1; }
+#overlay .t { position: absolute; white-space: nowrap; line-height: 1.2; }
+#overlay .tx { white-space: pre; }
+#overlay .katex { font-size: 1.1em; }
+#overlay .eq { display: inline-flex; align-items: baseline; }
+#overlay .piece { position: relative; }
+#overlay .brace { position: absolute; left: 0; right: 0; top: 100%; display: block; }
+#overlay .brace-line {
+  display: block; height: calc(8.6px * var(--u)); margin-top: calc(4px * var(--u));
+  border: calc(2.1px * var(--u)) solid currentColor; border-top: none;
+}
+#overlay .brace-stem {
+  display: block; width: 0; margin: 0 auto;
+  height: calc((var(--drop) * 720px - 13px) * var(--u)); border-left: calc(1.4px * var(--u)) solid currentColor;
+}
+#overlay .brace-label { display: block; text-align: center; white-space: nowrap; transform: translateX(-50%); margin-left: 50%; }
+
+#controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+#controls button {
+  width: 36px; height: 32px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; font-size: 15px;
+}
+#controls button:hover { background: #f0f0f0; }
+#controls select { height: 32px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+#voice { max-width: 220px; }
+#timeline { position: relative; flex: 1; }
+#scrub { width: 100%; }
+#marks { position: absolute; left: 0; right: 0; top: -4px; height: 6px; pointer-events: none; }
+#marks span { position: absolute; width: 2px; height: 8px; background: #999; }
+#clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 88px; text-align: right; }
+
+#parts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+#parts button {
+  border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 3px 12px; cursor: pointer; font-size: 13px;
+}
+#parts button.active { border-color: var(--accent); color: var(--accent); }
+#subtitle { margin-top: 10px; min-height: 2.8em; font-size: 15px; line-height: 1.6; color: #333; }
+#subtitle a { color: var(--accent); margin-right: 10px; }
