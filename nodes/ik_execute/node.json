@@ -3,7 +3,7 @@
   "title": "执行 IK：插值与阻抗控制",
   "label": "执行 IK\n插值 · 阻抗控制",
   "summary": "关节匀速插值末端走曲线，末端插值关节不再匀速；关节阻抗控制（过阻尼）下的轨迹、末端加速度与对外的力",
-  "requires": ["ik_numeric", "joint_impedance", "osc"],
+  "requires": ["ik_intro", "joint_impedance"],
   "scenes": [
     {
       "id": "ik_joint_path",

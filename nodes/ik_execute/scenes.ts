@@ -172,7 +172,7 @@ export function ik_impedance(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.725, "$\\tau = K\\,(q_{\\text{goal}} - q) - D\\,\\dot q$", 22, fade(t, 2.5));
   txt(fig, 0.60, 0.665, `$K = \\operatorname{diag}(${KP.join(", ")})$，$D = \\operatorname{diag}(${KD.map((d) => fmt(d, 1)).join(", ")})$（过阻尼）`,
     15, fade(t, 3.0), "#444444");
-  txt(fig, 0.60, 0.595, "末端加速度 $a = J\\ddot q + \\dot J\\dot q$，$\\ddot q = M^{-1}(\\tau - h)$", 16, go, GREEN);
+  txt(fig, 0.60, 0.595, "末端加速度 $a = \\dot v = J\\ddot q + \\dot J\\dot q$，$\\ddot q = M^{-1}(\\tau - h)$", 15, go, GREEN);
   txt(fig, 0.60, 0.535, "对外的力 $F = J^{-\\top}\\tau$（关节力矩折算到末端）", 16, go, RED);
   txt(fig, 0.60, 0.465, `仿真时间 ${fmt(time, 2)} s`, 15, go);
   txt(fig, 0.74, 0.465, `$|F|$ = ${fmt(norm(st.F), 2)} N`, 15, go, RED);
