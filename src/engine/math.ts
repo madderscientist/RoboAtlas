@@ -36,6 +36,12 @@ export function eig2sym(M: Mat): [number, number] {
   return [m - r, m + r];
 }
 
+/** 四阶龙格—库塔积分一步：x' = f(x) */
+export function rk4(f: (x: Vec) => Vec, x: Vec, h: number): Vec {
+  const k1 = f(x), k2 = f(add(x, mul(k1, h / 2))), k3 = f(add(x, mul(k2, h / 2))), k4 = f(add(x, mul(k3, h)));
+  return x.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+}
+
 /** 关键帧动画：keys = [[时刻, 值], …]（时刻递增），相邻关键帧之间缓动插值 */
 export function track(t: number, keys: [number, Vec][]): Vec {
   for (let k = 1; k < keys.length; k++) {

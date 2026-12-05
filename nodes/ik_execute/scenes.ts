@@ -2,7 +2,8 @@
 import { BLUE, caption, chart, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
 import type { Color, Fig, Panel, Vec } from "@/engine/fig";
 import { add, clamp, deg, fade, inv2, linspace, matvec, mul, norm, sub, transpose } from "@/engine/math";
-import { bias2, drawArm2, fk2, ik2, jac2, jdot2, mass2, Q0 } from "@/models/arm2";
+import { drawArm2, fk2, ik2, jac2, Q0 } from "@/models/arm2";
+import { damping, simulateImpedance } from "@/models/impedance";
 import { target } from "@/models/planar";
 
 /** 运动时长（秒） */
@@ -129,37 +130,12 @@ export function ik_straight(fig: Fig, t: number, T: number, part: string) {
   }
 }
 
-/** 阻抗控制的关节刚度（N·m/rad）与阻尼比 */
-const KP: Vec = [20, 8], ZETA = 1.5;
-/** 过阻尼：D = 2ζ√(K·M_ii)，M_ii 取运动范围内的最大值 */
-const KD: Vec = KP.map((k, i) => 2 * ZETA * Math.sqrt(k * Math.max(mass2(Q0)[i][i], mass2(QG)[i][i])));
-
-interface Imp { q: Vec; p: Vec; a: Vec; F: Vec }
-
+/** 阻抗控制的关节刚度（N·m/rad）；阻尼比 1.5，过阻尼 */
+const KP: Vec = [20, 8], KD = damping(KP, 1.5, [Q0, QG]);
 /** 仿真时长与记录间隔（秒） */
 const IMP_T = 3.5, IMP_DT = 0.005;
-
-/** 从静止出发，RK4 积分 M q̈ + h = τ = K(q_goal − q) − D q̇ */
-const IMP: Imp[] = (() => {
-  const torque = (q: Vec, qd: Vec) => KP.map((k, i) => k * (QG[i] - q[i]) - KD[i] * qd[i]);
-  const accel = (q: Vec, qd: Vec) => matvec(inv2(mass2(q)), sub(torque(q, qd), bias2(q, qd)));
-  const deriv = (x: Vec) => [x[2], x[3], ...accel(x.slice(0, 2), x.slice(2))];
-  const h = 1e-3, every = Math.round(IMP_DT / h), out: Imp[] = [];
-  let x: Vec = [...Q0, 0, 0];
-  for (let n = 0; n <= Math.round(IMP_T / h); n++) {
-    if (n % every === 0) {
-      const q = x.slice(0, 2), qd = x.slice(2), J = jac2(q);
-      out.push({
-        q, p: fk2(q)[2],
-        a: add(matvec(J, accel(q, qd)), matvec(jdot2(q, qd), qd)),
-        F: matvec(inv2(transpose(J)), torque(q, qd)),
-      });
-    }
-    const k1 = deriv(x), k2 = deriv(add(x, mul(k1, h / 2))), k3 = deriv(add(x, mul(k2, h / 2))), k4 = deriv(add(x, mul(k3, h)));
-    x = add(x, mul(add(add(k1, mul(k2, 2)), add(mul(k3, 2), k4)), h / 6));
-  }
-  return out;
-})();
+/** F = J⁻ᵀτ：关节力矩折算到末端，即末端对外的力 */
+const IMP = simulateImpedance(Q0, QG, KP, KD, IMP_T, IMP_DT).map((s) => ({ ...s, F: matvec(inv2(transpose(jac2(s.q))), s.tau) }));
 const impAt = (time: number) => IMP[Math.round(clamp(time, 0, IMP_T) / IMP_DT)];
 const F_PEAK = Math.max(...IMP.map((s) => norm(s.F))), A_PEAK = Math.max(...IMP.map((s) => norm(s.a)));
 
@@ -179,10 +155,10 @@ export function ik_impedance(fig: Fig, t: number, T: number, part: string) {
   header(fig, part, "执行 IK：关节空间阻抗控制");
   const ax = canvas(fig);
   // 慢放：起步的跳变放得最慢
-  const time = IMP_T * clamp((t - 9.0) / 21.0, 0, 1) ** 2;
+  const time = IMP_T * clamp((t - 5.0) / 21.0, 0, 1) ** 2;
   const st = impAt(time);
-  const goal = fade(t, 1.5), go = fade(t, 9.0);
-  ax.line(trace(jointMove, TM), { ls: ":", color: BLUE, lw: 2, alpha: 0.7 * fade(t, 30.0) });
+  const goal = fade(t, 1.5), go = fade(t, 5.0);
+  ax.line(trace(jointMove, TM), { ls: ":", color: BLUE, lw: 2, alpha: 0.7 * fade(t, 26.0) });
   drawArm2(ax, QG, 0.3 * goal, false, BLUE);
   const mid = add(fk2(QG)[1], PE).map((v) => v / 2);
   ax.text(mid[0], mid[1] - 0.1, "IK 解 $q_{\\text{goal}}$", { size: 15, color: BLUE, ha: "center", va: "top", alpha: goal });
@@ -193,15 +169,14 @@ export function ik_impedance(fig: Fig, t: number, T: number, part: string) {
   squashed(ax, st.p, st.F, 1.5, RED, "$F$", go, -1);
   squashed(ax, st.p, st.a, 3, GREEN, "$a$", go);
   txt(fig, 0.58, 0.79, "当前静止 → 设目标 $p_d$ → IK 得 $q_{\\text{goal}}$ → 阻抗控制", 17, fade(t, 0.3));
-  txt(fig, 0.60, 0.725, "$\\tau = K\\,(q_{\\text{goal}} - q) - D\\,\\dot q$", 22, fade(t, 4.0));
-  txt(fig, 0.60, 0.665, `$K = \\operatorname{diag}(${KP.join(", ")})$，$D = \\operatorname{diag}(${KD.map((d) => fmt(d, 1)).join(", ")})$`,
-    15, fade(t, 5.5), "#444444");
-  txt(fig, 0.60, 0.615, `阻尼比 $\\zeta$ = ${ZETA} > 1：过阻尼，不会冲过头`, 15, fade(t, 7.0), "#444444");
-  txt(fig, 0.60, 0.555, "末端加速度 $a = J\\ddot q + \\dot J\\dot q$，$\\ddot q = M^{-1}(\\tau - h)$", 16, go, GREEN);
-  txt(fig, 0.60, 0.505, "对外的力 $F = J^{-\\top}\\tau$（关节力矩折算到末端）", 16, go, RED);
-  txt(fig, 0.60, 0.45, `仿真时间 ${fmt(time, 2)} s`, 15, go);
-  txt(fig, 0.74, 0.45, `$|F|$ = ${fmt(norm(st.F), 2)} N`, 15, go, RED);
-  txt(fig, 0.86, 0.45, `$|a|$ = ${fmt(norm(st.a), 2)} m/s²`, 15, go, GREEN);
+  txt(fig, 0.60, 0.725, "$\\tau = K\\,(q_{\\text{goal}} - q) - D\\,\\dot q$", 22, fade(t, 2.5));
+  txt(fig, 0.60, 0.665, `$K = \\operatorname{diag}(${KP.join(", ")})$，$D = \\operatorname{diag}(${KD.map((d) => fmt(d, 1)).join(", ")})$（过阻尼）`,
+    15, fade(t, 3.0), "#444444");
+  txt(fig, 0.60, 0.595, "末端加速度 $a = J\\ddot q + \\dot J\\dot q$，$\\ddot q = M^{-1}(\\tau - h)$", 16, go, GREEN);
+  txt(fig, 0.60, 0.535, "对外的力 $F = J^{-\\top}\\tau$（关节力矩折算到末端）", 16, go, RED);
+  txt(fig, 0.60, 0.465, `仿真时间 ${fmt(time, 2)} s`, 15, go);
+  txt(fig, 0.74, 0.465, `$|F|$ = ${fmt(norm(st.F), 2)} N`, 15, go, RED);
+  txt(fig, 0.86, 0.465, `$|a|$ = ${fmt(norm(st.a), 2)} m/s²`, 15, go, GREEN);
   const n = Math.round(time / IMP_DT) + 1;
   const c1 = chart(fig, [0.62, 0.315, 0.34, 0.075], [0, IMP_T], [20, 130], "", "关节角（°）：单调靠近目标", go);
   const c2 = chart(fig, [0.62, 0.175, 0.34, 0.075], [0, IMP_T], [0, 1.1], "仿真时间 (s)", "$|F|$（红）、$|a|$（绿），各除以峰值", go);
@@ -214,17 +189,15 @@ export function ik_impedance(fig: Fig, t: number, T: number, part: string) {
     c2.line(IMP.slice(0, n).map((s, k) => [k * IMP_DT, norm(s[key]) / peak]), { color, lw: 2, alpha: go });
   }
   for (const c of [c1, c2]) c.line([[time, c === c1 ? 20 : 0], [time, c === c1 ? 130 : 1.1]], { ls: ":", color: "k", lw: 1, alpha: go });
-  if (t < 4) {
-    caption(fig, "机械臂当前静止。设定目标位置，IK 算出目标关节角（蓝色虚影），再交给关节阻抗控制去追。", fade(t, 0.3));
-  } else if (t < 9) {
-    caption(fig, "每个关节像接了一根扭簧（刚度 $K$）和一个阻尼器（$D$）。\n$D$ 比临界阻尼还大：过阻尼，不会冲过头。");
-  } else if (t < 15) {
+  if (t < 5) {
+    caption(fig, "机械臂当前静止。设定目标位置，IK 算出目标关节角（蓝色虚影），\n再交给关节阻抗控制（阻尼比 1.5，过阻尼）去追。", fade(t, 0.3));
+  } else if (t < 11) {
     caption(fig, "起步瞬间 $\\dot q = 0$，阻尼不出力，弹簧力矩最大：力（红）和加速度（绿）一下跳到最大——\n是有限的跳变，不是冲量。箭头长度对大值做了压缩。");
-  } else if (t < 30) {
+  } else if (t < 26) {
     caption(fig, "速度起来后，阻尼抵消一部分弹簧力矩，力迅速变小，随后反向刹车；\n越靠近目标弹簧越松，末端慢慢停下，不冲过头。");
-  } else if (t < 38) {
+  } else if (t < 34) {
     caption(fig, "末端轨迹（橙）既不是直线，也不同于关节匀速插值（蓝点线）：\n惯量小的关节 2 先动，惯量大的关节 1 后跟上。");
   } else {
-    caption(fig, "好处：力有限、到达平稳，对外像弹簧——碰到东西停住时，推力只有 $F = J^{-\\top}K\\,(q_{\\text{goal}} - q)$。\n代价：轨迹和到达时间由动力学决定，只能渐近地靠近目标。");
+    caption(fig, "好处：力有限、到达平稳，碰到东西时像弹簧。\n代价：轨迹和到达时间由动力学决定，只能渐近地靠近目标。");
   }
 }
