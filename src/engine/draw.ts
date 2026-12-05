@@ -1,6 +1,6 @@
 // 画面通用元素：配色、标题、字幕条、矩阵、方框公式、力矩弧
 import type { Color, Fig, Panel, TextOpts, Vec } from "./fig";
-import { add, rad } from "./math";
+import { add, fade, rad } from "./math";
 
 export const RED = "#d62728", BLUE = "#1f77b4", GREEN = "#2ca02c", GRAY = "#555555", ORANGE = "#ff7f0e", PURPLE = "#6a3d9a";
 
@@ -24,6 +24,13 @@ export function caption(fig: Fig, text: string, alpha = 1) {
       box: { fc: "#f3f3f3", ec: "#d0d0d0", lw: 1, pad: 0.6 },
     });
   }
+}
+
+/** 按时间切换的字幕条：list = [[起始时刻, 文字], …]，第一条从它的起始时刻淡入 */
+export function captions(fig: Fig, t: number, list: [number, string][]) {
+  let k = 0;
+  while (k + 1 < list.length && t >= list[k + 1][0]) k++;
+  caption(fig, list[k][1], k ? 1 : fade(t, list[0][0]));
 }
 
 /** 竖直居中的文字（场景里最常用） */

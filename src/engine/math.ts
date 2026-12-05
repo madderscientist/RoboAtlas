@@ -36,10 +36,16 @@ export function eig2sym(M: Mat): [number, number] {
   return [m - r, m + r];
 }
 
-/** 四阶龙格—库塔积分一步：x' = f(x) */
-export function rk4(f: (x: Vec) => Vec, x: Vec, h: number): Vec {
-  const k1 = f(x), k2 = f(add(x, mul(k1, h / 2))), k3 = f(add(x, mul(k2, h / 2))), k4 = f(add(x, mul(k3, h)));
-  return x.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+/** 用四阶龙格—库塔（步长 h）从 x0 积分 x' = f(x) 到 T 秒，每 dt 秒记一个状态 */
+export function simulate(f: (x: Vec) => Vec, x0: Vec, T: number, dt: number, h = 1e-3): Vec[] {
+  const every = Math.round(dt / h), out: Vec[] = [];
+  let x = x0;
+  for (let n = 0; n <= Math.round(T / h); n++) {
+    if (n % every === 0) out.push(x);
+    const k1 = f(x), k2 = f(add(x, mul(k1, h / 2))), k3 = f(add(x, mul(k2, h / 2))), k4 = f(add(x, mul(k3, h)));
+    x = x.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  }
+  return out;
 }
 
 /** 关键帧动画：keys = [[时刻, 值], …]（时刻递增），相邻关键帧之间缓动插值 */

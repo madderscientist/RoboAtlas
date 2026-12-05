@@ -1,5 +1,5 @@
 // 节点「实用 IK」的场景动画：从哪里出发（跳变 vs 记忆）、零空间拉回、工程细节
-import { caption, chart, fmt, GRAY, GREEN, header, RED, txt } from "@/engine/draw";
+import { captions, chart, fmt, GRAY, GREEN, header, RED, txt } from "@/engine/draw";
 import type { Fig, Vec } from "@/engine/fig";
 import { add, clamp, deg, fade, last, linspace, mul, norm, sub } from "@/engine/math";
 import { drawChain, ikStep, L3, target, tipN } from "@/models/planar";
@@ -64,13 +64,11 @@ export function ik_memory(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.49, "从上一帧的解出发（记忆）：", 17, fade(t, 21.5), GREEN);
   txt(fig, 0.62, 0.43, "每帧只差一点点，迭代 2~3 次就够", 16, fade(t, 22.0));
   txt(fig, 0.62, 0.37, "关节连续、平滑；代价：姿态会慢慢“漂”", 16, fade(t, 24.0));
-  if (t < 11) {
-    caption(fig, "目标（橙色十字）沿虚线走。左边每帧都从同一个参考姿态开始迭代，右边从上一帧的结果开始。", fade(t, 0.3));
-  } else if (t < 21.5) {
-    caption(fig, "左边：目标走到某处，迭代收敛到了另一支解，一帧之内关节转了大半圈——\n真机上手臂会猛甩，可能撞坏夹爪。");
-  } else {
-    caption(fig, "右边：从上一帧出发，相当于给求解器加上记忆，关节连续变化。\n代价是没有东西把姿态拉回来，它会慢慢漂走。");
-  }
+  captions(fig, t, [
+    [0.3, "目标（橙色十字）沿虚线走。左边每帧都从同一个参考姿态开始迭代，右边从上一帧的结果开始。"],
+    [11, "左边：目标走到某处，迭代收敛到了另一支解，一帧之内关节转了大半圈——\n真机上手臂会猛甩，可能撞坏夹爪。"],
+    [21.5, "右边：从上一帧出发，相当于给求解器加上记忆，关节连续变化。\n代价是没有东西把姿态拉回来，它会慢慢漂走。"],
+  ]);
 }
 
 // ---------- 零空间拉回 ----------
@@ -119,15 +117,12 @@ export function ik_null(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.62, 0.54, "$\\Delta q_{\\text{null}} = k\\,(q_{\\text{ref}} - q)$：往参考姿态拉", 17, fade(t, 12.0));
   txt(fig, 0.62, 0.45, "$J\\,(\\mathbf{I} - J^{+}J) = 0$：这部分不移动末端", 17, fade(t, 18.5));
   txt(fig, 0.62, 0.39, "→ 只改变姿态，不干扰主任务", 16, fade(t, 21.0), GREEN);
-  if (t < 8.5) {
-    caption(fig, "目标绕圈走五遍。只靠记忆（左）：每走完一圈，姿态都和上一圈不一样，越漂越远。", fade(t, 0.3));
-  } else if (t < 18.5) {
-    caption(fig, "在主任务的解 $J^+e$ 之外，再加一项投影到零空间的关节运动，把姿态往参考姿态拉。");
-  } else if (t < 29.5) {
-    caption(fig, "$\\mathbf{I} - J^{+}J$ 把任意关节运动里“会动末端”的部分去掉：\n剩下的只改变姿态，末端不动，所以不和主任务抢。");
-  } else {
-    caption(fig, "右边加了零空间拉回：转了五圈，姿态始终在参考姿态附近；左边越漂越远。");
-  }
+  captions(fig, t, [
+    [0.3, "目标绕圈走五遍。只靠记忆（左）：每走完一圈，姿态都和上一圈不一样，越漂越远。"],
+    [8.5, "在主任务的解 $J^+e$ 之外，再加一项投影到零空间的关节运动，把姿态往参考姿态拉。"],
+    [18.5, "$\\mathbf{I} - J^{+}J$ 把任意关节运动里“会动末端”的部分去掉：\n剩下的只改变姿态，末端不动，所以不和主任务抢。"],
+    [29.5, "右边加了零空间拉回：转了五圈，姿态始终在参考姿态附近；左边越漂越远。"],
+  ]);
 }
 
 // ---------- 工程细节 ----------
@@ -158,15 +153,12 @@ export function ik_practice(fig: Fig, t: number, T: number, part: string) {
   c.text(0.35, 0.1, "$d_0$", { size: 14, color: GREEN, ha: "center", va: "bottom", alpha: a });
   c.text(0.62, 0.68, "一直拉", { size: 13, color: GRAY, ha: "right", alpha: a });
   c.text(0.17, 0.03, "死区", { size: 13, color: GREEN, ha: "center", va: "bottom", alpha: a });
-  if (t < 11) {
-    caption(fig, "工程上投影常用带阻尼的伪逆 $J^{+}_{\\lambda} = J^\\top(JJ^\\top + \\lambda^2\\mathbf{I})^{-1}$ 来算，这时 $J(\\mathbf{I} - J^{+}_{\\lambda}J) \\ne 0$：\n" +
-      "一直拉，拉力会漏到末端，末端停在目标旁边。", fade(t, 0.3));
-  } else if (t < 19) {
-    caption(fig, "偏离不大时不拉，偏得越远拉得越用力；只拉和肘有关的关节，别的关节专心跟踪目标。\n" +
-      "个别关节还可以无条件加偏好，比如让大臂别往身体里收，避免手肘撞到身体。");
-  } else if (t < 29.5) {
-    caption(fig, "电机有最大速度：一帧之内每个关节最多转 $\\dot{\\mathit{q}}_{i,\\max}\\,\\Delta t$，\n在这个范围里找离 IK 解最近的姿态，下一帧继续追。");
-  } else {
-    caption(fig, "位置和姿态量纲不同，加权后够不着时先保证位置。");
-  }
+  captions(fig, t, [
+    [0.3, "工程上投影常用带阻尼的伪逆 $J^{+}_{\\lambda} = J^\\top(JJ^\\top + \\lambda^2\\mathbf{I})^{-1}$ 来算，这时 $J(\\mathbf{I} - J^{+}_{\\lambda}J) \\ne 0$：\n" +
+      "一直拉，拉力会漏到末端，末端停在目标旁边。"],
+    [11, "偏离不大时不拉，偏得越远拉得越用力；只拉和肘有关的关节，别的关节专心跟踪目标。\n" +
+      "个别关节还可以无条件加偏好，比如让大臂别往身体里收，避免手肘撞到身体。"],
+    [19, "电机有最大速度：一帧之内每个关节最多转 $\\dot{\\mathit{q}}_{i,\\max}\\,\\Delta t$，\n在这个范围里找离 IK 解最近的姿态，下一帧继续追。"],
+    [29.5, "位置和姿态量纲不同，加权后够不着时先保证位置。"],
+  ]);
 }

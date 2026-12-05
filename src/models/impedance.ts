@@ -1,6 +1,6 @@
 // 两连杆在关节空间阻抗控制 τ = K(q_d − q) − D q̇ 下的仿真（太空里：无重力、无摩擦）
 import type { Vec } from "@/engine/fig";
-import { add, inv2, matvec, rk4, sub, transpose } from "@/engine/math";
+import { add, inv2, matvec, simulate, sub, transpose } from "@/engine/math";
 import { bias2, fk2, jac2, jdot2, mass2 } from "./arm2";
 
 export interface ImpFrame { q: Vec; p: Vec; a: Vec; tau: Vec; ext: Vec }
@@ -18,14 +18,8 @@ export function simulateImpedance(q0: Vec, goal: Vec, K: Vec, D: Vec, T: number,
     const qdd = matvec(inv2(mass2(q)), sub(add(tau, matvec(transpose(J), f)), bias2(q, qd)));
     return { J, tau, f, qdd };
   };
-  const h = 1e-3, every = Math.round(dt / h), out: ImpFrame[] = [];
-  let x: Vec = [...q0, 0, 0];
-  for (let n = 0; n <= Math.round(T / h); n++) {
-    if (n % every === 0) {
-      const q = x.slice(0, 2), qd = x.slice(2), { J, tau, f, qdd } = dynamics(q, qd);
-      out.push({ q, p: fk2(q)[2], a: add(matvec(J, qdd), matvec(jdot2(q, qd), qd)), tau, ext: f });
-    }
-    x = rk4((s) => [s[2], s[3], ...dynamics(s.slice(0, 2), s.slice(2)).qdd], x, h);
-  }
-  return out;
+  return simulate((s) => [s[2], s[3], ...dynamics(s.slice(0, 2), s.slice(2)).qdd], [...q0, 0, 0], T, dt).map((x) => {
+    const q = x.slice(0, 2), qd = x.slice(2), { J, tau, f, qdd } = dynamics(q, qd);
+    return { q, p: fk2(q)[2], a: add(matvec(J, qdd), matvec(jdot2(q, qd), qd)), tau, ext: f };
+  });
 }

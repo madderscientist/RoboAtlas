@@ -1,5 +1,5 @@
 // 节点「推质心行不行：单个刚体 vs. 机械臂」的场景动画
-import { caption, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
+import { captions, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
 import type { Fig } from "@/engine/fig";
 import { add, clamp, deg, ease, fade, last, mul } from "@/engine/math";
 import { animatePiper, drawPiper, type Mode, P, piperPanels } from "@/models/piper";
@@ -33,11 +33,10 @@ export function com_stick(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.37, "只要一直穿过质心，就一直纯平移", 18, fade(t, 11.5));
   txt(fig, 0.58, 0.275, "两边质心一样快；推底部时转动让底部往前甩，", 15, fade(t, 12.5), "#444444");
   txt(fig, 0.58, 0.22, "所以底部跑得更快（只“感到” $m/4$ 的质量）", 15, fade(t, 12.5), "#444444");
-  if (t < 10) {
-    caption(fig, "「力 ≠ 运动」里推的是棍子底部（左）。如果改成推它的质心（右）呢？同样大小的力：", fade(t, 0.3));
-  } else {
-    caption(fig, "单个刚体：力穿过质心 → 纯平移，任何方向、任何时刻都成立。\n那机械臂呢？让力穿过“末端的质心”就行了吗？");
-  }
+  captions(fig, t, [
+    [0.3, "「力 ≠ 运动」里推的是棍子底部（左）。如果改成推它的质心（右）呢？同样大小的力："],
+    [10, "单个刚体：力穿过质心 → 纯平移，任何方向、任何时刻都成立。\n那机械臂呢？让力穿过“末端的质心”就行了吗？"],
+  ]);
 }
 
 type PushMode = Exclude<Mode, "osc">;
@@ -105,16 +104,13 @@ export function com_piper(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.63, 0.305, `（沿 $x$ 推：${Math.round(percH * 1000)} mm，沿 $y$ 推：${Math.round(percY)} mm）`, 13, fade(t, 19.0), "#666666");
   txt(fig, 0.61, 0.25, `③ 几乎不转了，但轨迹往上偏了 ${fmt(pathDeviation("perc"), 0)}°`, 15, fade(t, 20.5));
   txt(fig, 0.61, 0.19, "→ 要“不转”且“方向对”：OSC", 17, fade(t, 22.0), GREEN);
-  if (t < 1.5) {
-    caption(fig, "同样的水平力，作用点放在末端上方不同高度（圆点），看末端走 50 mm 后偏了多少：", fade(t, 0.3));
-  } else if (t < 9.5) {
-    caption(fig, "依次推 TCP（蓝）、夹爪质心（棕）、腕部质心（粉）：偏转只少了一点。\n" +
-      "每次推完留下的半透明虚影，就是那一次的最终姿态（颜色对应右边表格）。");
-  } else if (t < 17.5) {
-    caption(fig, `按末端质量矩阵 $\\Lambda$ 反算出的“等效点”在 TCP 上方 ${Math.round(percH * 1000)} mm（紫色）：几乎不转了，\n` +
-      "但末端一边走一边往上跑（紫色虚线是末端的轨迹）。");
-  } else {
-    caption(fig, "机械臂的 $\\Lambda$ 不是单个刚体的惯量，找不到一个对所有方向都管用的“质心”。\n" +
-      "要同时做到“不转”和“方向对”，需要系统的方法——操作空间控制（OSC）。");
-  }
+  captions(fig, t, [
+    [0.3, "同样的水平力，作用点放在末端上方不同高度（圆点），看末端走 50 mm 后偏了多少："],
+    [1.5, "依次推 TCP（蓝）、夹爪质心（棕）、腕部质心（粉）：偏转只少了一点。\n" +
+      "每次推完留下的半透明虚影，就是那一次的最终姿态（颜色对应右边表格）。"],
+    [9.5, `按末端质量矩阵 $\\Lambda$ 反算出的“等效点”在 TCP 上方 ${Math.round(percH * 1000)} mm（紫色）：几乎不转了，\n` +
+      "但末端一边走一边往上跑（紫色虚线是末端的轨迹）。"],
+    [17.5, "机械臂的 $\\Lambda$ 不是单个刚体的惯量，找不到一个对所有方向都管用的“质心”。\n" +
+      "要同时做到“不转”和“方向对”，需要系统的方法——操作空间控制（OSC）。"],
+  ]);
 }

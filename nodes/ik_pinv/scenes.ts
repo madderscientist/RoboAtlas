@@ -1,5 +1,5 @@
 // 节点「伪逆、奇异与阻尼」的场景动画：冗余与自运动、最小范数解、奇异与阻尼最小二乘
-import { BLUE, boxed, caption, chart, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
+import { BLUE, boxed, captions, chart, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
 import type { Fig, Vec } from "@/engine/fig";
 import { add, clamp, deg, dot, ease, eig2sym, fade, inv2, linspace, type Mat, matmul, matvec, mul, norm, sub, transpose, unit } from "@/engine/math";
 import { arm2Canvas, drawArm2, fk2, ik2, jac2 } from "@/models/arm2";
@@ -29,11 +29,10 @@ export function ik_redundant(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.45, "挑关节变化最小的那个：", 18, fade(t, 16.0));
   txt(fig, 0.60, 0.37, "$\\min\\ \\|\\Delta q\\|^2 \\quad \\text{s.t.}\\ \\ J\\,\\Delta q = e$", 22, fade(t, 16.5));
   txt(fig, 0.60, 0.29, "（满足约束的前提下，关节总共转得最少）", 15, fade(t, 16.5), "#666666");
-  if (t < 12) {
-    caption(fig, "三个关节只管平面上一个点：末端固定（橙色十字）时，手臂还能扭来扭去——这叫自运动。", fade(t, 0.3));
-  } else {
-    caption(fig, "$J$ 不是方阵，没有逆；满足 $J\\,\\Delta q = e$ 的解有无穷多个。需要一个准则挑一个：关节变化最小。");
-  }
+  captions(fig, t, [
+    [0.3, "三个关节只管平面上一个点：末端固定（橙色十字）时，手臂还能扭来扭去——这叫自运动。"],
+    [12, "$J$ 不是方阵，没有逆；满足 $J\\,\\Delta q = e$ 的解有无穷多个。需要一个准则挑一个：关节变化最小。"],
+  ]);
 }
 
 // ---------- 最小范数解 ----------
@@ -79,13 +78,11 @@ export function ik_min_norm(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.39, "代入约束：$JJ^\\top\\vec\\mu = e \\;\\Rightarrow\\; \\vec\\mu = (JJ^\\top)^{-1}e$", 18, fade(t, 24.0));
   boxed(fig, 0.60, 0.29, "$\\Delta q = J^\\top(JJ^\\top)^{-1}e = J^{+}e$", 24, GREEN, fade(t, 27.0));
   txt(fig, 0.60, 0.20, "$J^+$：伪逆。$J$ 是可逆方阵时 $J^+ = J^{-1}$", 16, fade(t, 30.0));
-  if (t < 13) {
-    caption(fig, "以原点为圆心画圆、慢慢放大：第一次碰到直线的点，就是长度最小的解。", fade(t, 0.3));
-  } else if (t < 18) {
-    caption(fig, "它是原点到直线的垂足：从原点出发，沿 $J^\\top$ 的方向（直线的法向）走过去。");
-  } else {
-    caption(fig, "解写成 $J^\\top\\vec\\mu$，代回约束解出 $\\vec\\mu$：得到伪逆 $J^+ = J^\\top(JJ^\\top)^{-1}$。\n三连杆时 $JJ^\\top$ 是 $2\\times 2$，照样能求逆。");
-  }
+  captions(fig, t, [
+    [0.3, "以原点为圆心画圆、慢慢放大：第一次碰到直线的点，就是长度最小的解。"],
+    [13, "它是原点到直线的垂足：从原点出发，沿 $J^\\top$ 的方向（直线的法向）走过去。"],
+    [18, "解写成 $J^\\top\\vec\\mu$，代回约束解出 $\\vec\\mu$：得到伪逆 $J^+ = J^\\top(JJ^\\top)^{-1}$。\n三连杆时 $JJ^\\top$ 是 $2\\times 2$，照样能求逆。"],
+  ]);
 }
 
 // ---------- 奇异与阻尼 ----------
@@ -153,13 +150,10 @@ export function ik_singular(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.335, "增益 $\\dfrac{\\sigma}{\\sigma^2+\\lambda^2}$：$\\sigma$ 大时 $\\approx 1/\\sigma$，$\\sigma \\to 0$ 时 $\\to 0$", 16, fade(t, 26.0));
   txt(fig, 0.60, 0.25, "$\\lambda$ 大：不准、收敛慢；$\\lambda$ 小：奇异附近不稳", 16, fade(t, 36.5));
   txt(fig, 0.60, 0.19, "或截断：$\\sigma < \\varepsilon$ 的方向直接不动（灰色虚线）", 15, fade(t, 38.0), GRAY);
-  if (t < 11) {
-    caption(fig, "目标（橙色十字）沿虚线往外走，超出手臂长度后再退回来；两边每帧都只迭代一次。", fade(t, 0.3));
-  } else if (t < 20) {
-    caption(fig, "接近伸直时 $J$ 几乎奇异：求逆要除以很小的 $\\sigma$，一步转出好几圈，手臂乱甩。");
-  } else if (t < 36.5) {
-    caption(fig, "阻尼法：$\\sigma$ 大的方向几乎不受影响，$\\sigma$ 小的方向增益被压到 0——\n够不着时手臂平稳地伸直、指向目标，误差留着不硬追。");
-  } else {
-    caption(fig, "另外：完全伸直时，“往回收”方向的增益是 0，手臂可能卡在奇异位形回不来——\n可以额外把手臂往（弯曲的）参考姿态拉；冗余的手臂把这一拉放进零空间，不影响末端（后面讲）。");
-  }
+  captions(fig, t, [
+    [0.3, "目标（橙色十字）沿虚线往外走，超出手臂长度后再退回来；两边每帧都只迭代一次。"],
+    [11, "接近伸直时 $J$ 几乎奇异：求逆要除以很小的 $\\sigma$，一步转出好几圈，手臂乱甩。"],
+    [20, "阻尼法：$\\sigma$ 大的方向几乎不受影响，$\\sigma$ 小的方向增益被压到 0——\n够不着时手臂平稳地伸直、指向目标，误差留着不硬追。"],
+    [36.5, "另外：完全伸直时，“往回收”方向的增益是 0，手臂可能卡在奇异位形回不来——\n可以额外把手臂往（弯曲的）参考姿态拉；冗余的手臂把这一拉放进零空间，不影响末端（后面讲）。"],
+  ]);
 }

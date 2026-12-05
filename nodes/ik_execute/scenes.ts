@@ -1,5 +1,5 @@
 // 节点「执行 IK」的场景动画：关节全程匀速插值、末端直线插值、关节空间阻抗控制
-import { BLUE, caption, chart, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
+import { BLUE, captions, chart, fmt, GRAY, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
 import type { Color, Fig, Panel, Vec } from "@/engine/fig";
 import { add, clamp, deg, fade, inv2, linspace, matvec, mul, norm, sub, transpose } from "@/engine/math";
 import { drawArm2, fk2, ik2, jac2, Q0 } from "@/models/arm2";
@@ -78,13 +78,11 @@ export function ik_joint_path(fig: Fig, t: number, T: number, part: string) {
   c1.line([[time, 0], [time, Math.max(...rate) * 1.25]], { ls: ":", color: "k", lw: 1, alpha: a1 });
   c2.line([[TM, 0], [TM, 130]], { ls: "--", color: GRAY, lw: 1, alpha: a2 });
   c2.text(TM, 130, "同时到达", { size: 12, color: GRAY, ha: "center", va: "bottom", alpha: a2 });
-  if (t < 12.5) {
-    caption(fig, "IK 只给出终点的关节角（蓝色虚影）。关节空间插值：所有关节共用一个进度，从 0 均匀地走到 1。", fade(t, 0.3));
-  } else if (t < 20) {
-    caption(fig, "每个关节全程匀速：转得多的关节（$q_2$）转得快，同时出发、同时到达。");
-  } else {
-    caption(fig, "但 $p = f(q)$ 是非线性的：末端走的是曲线，不是虚线那样的直线；\n蓝点是等时间间隔的位置，间距有疏有密——末端速度的大小也在变。");
-  }
+  captions(fig, t, [
+    [0.3, "IK 只给出终点的关节角（蓝色虚影）。关节空间插值：所有关节共用一个进度，从 0 均匀地走到 1。"],
+    [12.5, "每个关节全程匀速：转得多的关节（$q_2$）转得快，同时出发、同时到达。"],
+    [20, "但 $p = f(q)$ 是非线性的：末端走的是曲线，不是虚线那样的直线；\n蓝点是等时间间隔的位置，间距有疏有密——末端速度的大小也在变。"],
+  ]);
 }
 
 const LINE_SAMPLES = moving(lineMove);
@@ -121,13 +119,11 @@ export function ik_straight(fig: Fig, t: number, T: number, part: string) {
   c.line([[time, RATE_LIM[0]], [time, RATE_LIM[1]]], { ls: ":", color: "k", lw: 1, alpha: g });
   txt(fig, 0.60, 0.22, "关节插值：简单、关节匀速；末端走曲线", 15, fade(t, 24.0));
   txt(fig, 0.60, 0.17, "末端插值：路径可控；逐帧解 IK，要防奇异", 15, fade(t, 26.0));
-  if (t < 14.5) {
-    caption(fig, "想让末端走直线（紫色），就在末端空间插值：每一帧取直线上的下一个点，再用 IK 求关节角。", fade(t, 0.3));
-  } else if (t < 24) {
-    caption(fig, "代价是关节不再匀速（右图），快慢一直在变；\n路径若靠近奇异位形，关节速度会很大。");
-  } else {
-    caption(fig, "两种插值各有用处：关节插值适合大范围移动；末端插值适合插入、贴着表面走这类任务。");
-  }
+  captions(fig, t, [
+    [0.3, "想让末端走直线（紫色），就在末端空间插值：每一帧取直线上的下一个点，再用 IK 求关节角。"],
+    [14.5, "代价是关节不再匀速（右图），快慢一直在变；\n路径若靠近奇异位形，关节速度会很大。"],
+    [24, "两种插值各有用处：关节插值适合大范围移动；末端插值适合插入、贴着表面走这类任务。"],
+  ]);
 }
 
 /** 阻抗控制的关节刚度（N·m/rad）；阻尼比 1.5，过阻尼 */
@@ -190,15 +186,11 @@ export function ik_impedance(fig: Fig, t: number, T: number, part: string) {
     c2.line(IMP.slice(0, n).map((s, k) => [k * IMP_DT, norm(s[key]) / peak]), { color, lw: 2, alpha: go });
   }
   for (const c of [c1, c2]) c.line([[time, c === c1 ? 20 : 0], [time, c === c1 ? 130 : 1.1]], { ls: ":", color: "k", lw: 1, alpha: go });
-  if (t < 5) {
-    caption(fig, "机械臂当前静止。设定目标位置，IK 算出目标关节角（蓝色虚影），\n再交给关节阻抗控制（阻尼比 1.5，过阻尼）去追。", fade(t, 0.3));
-  } else if (t < 11) {
-    caption(fig, "起步瞬间 $\\dot q = 0$，阻尼不出力，弹簧力矩最大：力（红）和加速度（绿）一下跳到最大——\n是有限的跳变，不是冲量。箭头长度对大值做了压缩。");
-  } else if (t < 26) {
-    caption(fig, "速度起来后，阻尼抵消一部分弹簧力矩，力迅速变小，随后反向刹车；\n越靠近目标弹簧越松，末端慢慢停下，不冲过头。");
-  } else if (t < 34) {
-    caption(fig, "末端轨迹（橙）既不是直线，也不同于关节匀速插值（蓝点线）：\n惯量小的关节 2 先动，惯量大的关节 1 后跟上。");
-  } else {
-    caption(fig, "好处：力有限、到达平稳，碰到东西时像弹簧。\n代价：轨迹和到达时间由动力学决定，只能渐近地靠近目标。");
-  }
+  captions(fig, t, [
+    [0.3, "机械臂当前静止。设定目标位置，IK 算出目标关节角（蓝色虚影），\n再交给关节阻抗控制（阻尼比 1.5，过阻尼）去追。"],
+    [5, "起步瞬间 $\\dot q = 0$，阻尼不出力，弹簧力矩最大：力（红）和加速度（绿）一下跳到最大——\n是有限的跳变，不是冲量。箭头长度对大值做了压缩。"],
+    [11, "速度起来后，阻尼抵消一部分弹簧力矩，力迅速变小，随后反向刹车；\n越靠近目标弹簧越松，末端慢慢停下，不冲过头。"],
+    [26, "末端轨迹（橙）既不是直线，也不同于关节匀速插值（蓝点线）：\n惯量小的关节 2 先动，惯量大的关节 1 后跟上。"],
+    [34, "好处：力有限、到达平稳，碰到东西时像弹簧。\n代价：轨迹和到达时间由动力学决定，只能渐近地靠近目标。"],
+  ]);
 }

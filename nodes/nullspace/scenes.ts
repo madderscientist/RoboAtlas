@@ -1,5 +1,5 @@
 // 节点「零空间」的场景动画：不移动末端的关节运动、维数、拆分与投影 I − J⁺J
-import { BLUE, caption, fmt, GREEN, header, RED, torqueArc, txt } from "@/engine/draw";
+import { BLUE, captions, fmt, GREEN, header, RED, torqueArc, txt } from "@/engine/draw";
 import type { Fig, Vec } from "@/engine/fig";
 import { add, deg, dot, ease, fade, last, matvec, mul, norm, sub } from "@/engine/math";
 import { drawChain, ikStep, jacN, L3, nullDir, pinv, selfMotion, target, tipN } from "@/models/planar";
@@ -77,19 +77,13 @@ export function null_what(fig: Fig, t: number, T: number, part: string) {
   });
   txt(fig, 0.60, 0.26, "因为 $J\\,(\\mathbf{I} - J^{+}J) = J - JJ^{+}J = 0$（$JJ^{+} = \\mathbf{I}$）", 16, fade(t, 54.0));
   txt(fig, 0.60, 0.205, "$\\mathbf{I} - J^{+}J$：零空间投影", 16, fade(t, 56.0), GREEN);
-  if (t < 13) {
-    caption(fig, "上一节的自运动：末端（橙色十字）不动，手臂还能扭。\n这些不移动末端的关节运动，就是雅可比 $J$ 的零空间。", fade(t, 0.3));
-  } else if (t < 22) {
-    caption(fig, "三连杆在每个姿态只有一个这样的方向 $n$：三个关节按这个比例一起转一点（绿色弧箭头），末端不动。\n转过之后姿态变了，$n$ 也跟着变（看左上角的数值）。");
-  } else if (t < 27) {
-    caption(fig, `红：随便转一下（${DELTA_DEG.map((d) => (d > 0 ? "+" : "−") + Math.abs(d) + "°").join("、")}），末端跑了。这个 $\\delta q$ 怎么拆？`);
-  } else if (t < 42.5) {
-    caption(fig, "蓝：用最省的方式重做一遍——把末端位移 $J\\delta q$ 交给伪逆，$J^{+}(J\\delta q)$ 是\n达到同样末端位移、关节转得最少的解：末端到了同一个地方，关节转动量只有一半。");
-  } else if (t < 50) {
-    caption(fig, "绿：$\\delta q$ 里剩下的那部分对末端没有贡献，只在零空间里绕——末端不动。");
-  } else if (t < 59.5) {
-    caption(fig, "$J^{+}J$ 挑出 “干正事” 的部分（负责全部末端位移），$\\mathbf{I} - J^{+}J$ 留下多余的部分。");
-  } else {
-    caption(fig, "所以 IK 的所有解 = $J^{+}e$ + 零空间里的任意一项。\n在零空间里加东西，只改姿态、不动末端。");
-  }
+  captions(fig, t, [
+    [0.3, "上一节的自运动：末端（橙色十字）不动，手臂还能扭。\n这些不移动末端的关节运动，就是雅可比 $J$ 的零空间。"],
+    [13, "三连杆在每个姿态只有一个这样的方向 $n$：三个关节按这个比例一起转一点（绿色弧箭头），末端不动。\n转过之后姿态变了，$n$ 也跟着变（看左上角的数值）。"],
+    [22, `红：随便转一下（${DELTA_DEG.map((d) => (d > 0 ? "+" : "−") + Math.abs(d) + "°").join("、")}），末端跑了。这个 $\\delta q$ 怎么拆？`],
+    [27, "蓝：用最省的方式重做一遍——把末端位移 $J\\delta q$ 交给伪逆，$J^{+}(J\\delta q)$ 是\n达到同样末端位移、关节转得最少的解：末端到了同一个地方，关节转动量只有一半。"],
+    [42.5, "绿：$\\delta q$ 里剩下的那部分对末端没有贡献，只在零空间里绕——末端不动。"],
+    [50, "$J^{+}J$ 挑出 “干正事” 的部分（负责全部末端位移），$\\mathbf{I} - J^{+}J$ 留下多余的部分。"],
+    [59.5, "所以 IK 的所有解 = $J^{+}e$ + 零空间里的任意一项。\n在零空间里加东西，只改姿态、不动末端。"],
+  ]);
 }

@@ -2,19 +2,18 @@
 import { GRAY } from "@/engine/draw";
 import type { Color, Fig, Panel, Vec } from "@/engine/fig";
 import { add, deg, type Mat, mul, unit } from "@/engine/math";
+import { drawChain, fkN } from "./planar";
 
 const { sin, cos } = Math;
 
 export const L1 = 1.0, L2 = 0.8;
+const ARM: Vec = [L1, L2];
 
 /** 各场景共用的姿态 */
 export const Q0: Vec = [0.55, 1.0];
 
 /** 正运动学：[基座, 肘, 末端] */
-export function fk2(q: Vec): Vec[] {
-  const p1 = [L1 * cos(q[0]), L1 * sin(q[0])];
-  return [[0, 0], p1, add(p1, [L2 * cos(q[0] + q[1]), L2 * sin(q[0] + q[1])])];
-}
+export const fk2 = (q: Vec): Vec[] => fkN(ARM, q);
 
 export function jac2(q: Vec): Mat {
   const s1 = sin(q[0]), c1 = cos(q[0]), s12 = sin(q[0] + q[1]), c12 = cos(q[0] + q[1]);
@@ -57,11 +56,7 @@ export function comJacobians(q: Vec): Mat[] {
 }
 
 export function drawArm2(ax: Panel, q: Vec, alpha = 1, angles = true, color: Color = GRAY): Vec[] {
-  const [base, p1, p2] = fk2(q);
-  ax.polygon([[-0.13, -0.11], [0.13, -0.11], [0, 0]], { fc: "#bbbbbb", ec: "#888888", alpha });
-  ax.line([base, p1, p2], { color, lw: 9, cap: "round", alpha });
-  for (const p of [base, p1]) ax.circle(p, 0.055, { fc: "white", ec: color, lw: 2.5, alpha });
-  ax.circle(p2, 0.045, { fc: "k", alpha });
+  const pts = drawChain(ax, ARM, q, { alpha, color }), [base, p1, p2] = pts;
   if (angles) {
     ax.arc(base, 0.5, 0.5, 0, deg(q[0]), { color: "#999999", lw: 1.5 });
     ax.text(0.33 * cos(q[0] / 2), 0.33 * sin(q[0] / 2), "$q_1$", { size: 20, ha: "center", va: "center" });
@@ -72,7 +67,7 @@ export function drawArm2(ax: Panel, q: Vec, alpha = 1, angles = true, color: Col
     ax.text(p1[0] + 0.3 * cos(mid), p1[1] + 0.3 * sin(mid), "$q_2$", { size: 20, ha: "center", va: "center" });
     ax.text(p2[0] + 0.07, p2[1] + 0.08, "末端 $p$", { size: 18 });
   }
-  return [base, p1, p2];
+  return pts;
 }
 
 /** 左半边画两连杆的标准画布 */

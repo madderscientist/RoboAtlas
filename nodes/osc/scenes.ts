@@ -1,5 +1,5 @@
 // 节点「OSC 推导：符号、三步」的场景动画
-import { BLUE, boxed, caption, GRAY, GREEN, header, ORANGE, PURPLE, txt } from "@/engine/draw";
+import { BLUE, boxed, captions, GRAY, GREEN, header, ORANGE, PURPLE, txt } from "@/engine/draw";
 import type { Fig } from "@/engine/fig";
 import { add, col, fade, linspace, mul, unit } from "@/engine/math";
 import { arm2Canvas, drawArm2, fk2, jac2, Q0 } from "@/models/arm2";
@@ -31,13 +31,12 @@ export function osc_symbols(fig: Fig, t: number, T: number, part: string) {
     txt(fig, 0.86, y, dim, 17, a, "#555555");
   });
   txt(fig, 0.07, 0.165, "约定：全图都在太空里，无重力、无摩擦（真机上只是多补几项力矩，算法不变）", 14, fade(t, 6.5), "#666666");
-  if (t < 9) {
-    caption(fig, "OSC（Operational Space Control，操作空间控制）：直接规定末端要多大的加速度，\n" +
-      "再算出每个关节该出的力矩。先认识要用到的符号：", fade(t, 0.3));
-  } else {
-    caption(fig, "“操作空间”就是末端（工具）所在的空间：位置 3 维 + 姿态 3 维，共 6 维。\n" +
-      "目标：给定想要的末端加速度 $a$，求关节力矩 $\\tau$。");
-  }
+  captions(fig, t, [
+    [0.3, "OSC（Operational Space Control，操作空间控制）：直接规定末端要多大的加速度，\n" +
+      "再算出每个关节该出的力矩。先认识要用到的符号："],
+    [9, "“操作空间”就是末端（工具）所在的空间：位置 3 维 + 姿态 3 维，共 6 维。\n" +
+      "目标：给定想要的末端加速度 $a$，求关节力矩 $\\tau$。"],
+  ]);
 }
 
 export function osc_step1(fig: Fig, t: number, T: number, part: string) {
@@ -65,12 +64,11 @@ export function osc_step1(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.47, "关节匀速转，$J$ 也在变 → 末端仍有加速度", 16, fade(t, 6.5), "#444444");
   txt(fig, 0.58, 0.385, "移项，解出 $\\ddot q$（$J$ 是 6×6 方阵，非奇异时可逆）：", 16, fade(t, 10.0));
   boxed(fig, 0.62, 0.285, "$\\ddot q = J^{-1}\\,(a - \\dot J\\,\\dot q)$", 30, BLUE, fade(t, 11.5));
-  if (t < 10) {
-    caption(fig, "对 $v = J\\dot q$ 求导要用乘积法则，因为 $J$ 本身也随姿态变化。多出来的 $\\dot J\\dot q$：\n" +
-      "就像匀速圆周运动也有向心加速度（左图橙色箭头）。", fade(t, 0.3));
-  } else {
-    caption(fig, "反过来：想要末端加速度 $a$，先减掉“白送”的 $\\dot J\\dot q$，\n剩下的用 $J^{-1}$ 换算成关节加速度 $\\ddot q$。");
-  }
+  captions(fig, t, [
+    [0.3, "对 $v = J\\dot q$ 求导要用乘积法则，因为 $J$ 本身也随姿态变化。多出来的 $\\dot J\\dot q$：\n" +
+      "就像匀速圆周运动也有向心加速度（左图橙色箭头）。"],
+    [10, "反过来：想要末端加速度 $a$，先减掉“白送”的 $\\dot J\\dot q$，\n剩下的用 $J^{-1}$ 换算成关节加速度 $\\ddot q$。"],
+  ]);
 }
 
 export function osc_step2(fig: Fig, t: number, T: number, part: string) {
@@ -89,12 +87,11 @@ export function osc_step2(fig: Fig, t: number, T: number, part: string) {
   boxed(fig, 0.12, 0.28, "$\\tau = M\\,J^{-1}\\,(a - \\dot J\\,\\dot q) + h$", 32, GREEN, fade(t, 9.0));
   txt(fig, 0.62, 0.28, "← 这就是 OSC！", 24, fade(t, 10.0), GREEN);
   txt(fig, 0.12, 0.18, "（从静止出发时 $h = 0$、$\\dot J\\dot q = 0$，只剩 $\\tau = M\\,J^{-1}a$）", 15, fade(t, 11.0), "#666666");
-  if (t < 7.5) {
-    caption(fig, "关节空间的动力学方程，就是关节版的 $F = ma$：\n质量矩阵 $M$ × 关节加速度，再加上科氏力/离心力 $h$。", fade(t, 0.3));
-  } else {
-    caption(fig, "想要的末端加速度 $a$ → 第 1 步换算成关节加速度 → 第 2 步乘上质量、补上 $h$ → 关节力矩。\n" +
-      "这就是操作空间控制（OSC）。");
-  }
+  captions(fig, t, [
+    [0.3, "关节空间的动力学方程，就是关节版的 $F = ma$：\n质量矩阵 $M$ × 关节加速度，再加上科氏力/离心力 $h$。"],
+    [7.5, "想要的末端加速度 $a$ → 第 1 步换算成关节加速度 → 第 2 步乘上质量、补上 $h$ → 关节力矩。\n" +
+      "这就是操作空间控制（OSC）。"],
+  ]);
 }
 
 export function osc_step3(fig: Fig, t: number, T: number, part: string) {
@@ -118,10 +115,9 @@ export function osc_step3(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.39, "OSC = 两步：", 18, fade(t, 12.0));
   txt(fig, 0.60, 0.33, "① 算 $F = \\Lambda\\,(a - \\dot J\\dot q)$（末端版 $F = ma$）", 17, fade(t, 12.5), GREEN);
   txt(fig, 0.60, 0.27, "② 用转置 $\\tau = J^\\top F + h$", 17, fade(t, 13.5), PURPLE);
-  if (t < 9) {
-    caption(fig, "把 $MJ^{-1}$ 改写成 $J^\\top\\Lambda$：只用到一条规则——乘积求逆，顺序要反过来。", fade(t, 0.3));
-  } else {
-    caption(fig, "所以转置没有错，错的是 $F$：随便给一个纯力，并不对应纯平移。\n" +
-      "按 $F = \\Lambda a$ 算出的 $F$（一般带力矩），再用转置，末端才会按 $a$ 运动。");
-  }
+  captions(fig, t, [
+    [0.3, "把 $MJ^{-1}$ 改写成 $J^\\top\\Lambda$：只用到一条规则——乘积求逆，顺序要反过来。"],
+    [9, "所以转置没有错，错的是 $F$：随便给一个纯力，并不对应纯平移。\n" +
+      "按 $F = \\Lambda a$ 算出的 $F$（一般带力矩），再用转置，末端才会按 $a$ 运动。"],
+  ]);
 }

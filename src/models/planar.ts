@@ -1,5 +1,5 @@
 // N 连杆平面臂：正运动学、雅可比、画法，以及数值 IK 的一步（伪逆 / 阻尼最小二乘 / 零空间）
-import { GRAY } from "@/engine/draw";
+import { GRAY, ORANGE } from "@/engine/draw";
 import type { Color, Panel, Vec } from "@/engine/fig";
 import { add, dot, inv2, last, type Mat, matmul, matvec, mul, sub, transpose, unit } from "@/engine/math";
 
@@ -70,18 +70,21 @@ export function selfMotion(L: Vec, q0: Vec, steps: number, h: number): Vec[] {
 
 export interface ChainOpts { alpha?: number; color?: Color; lw?: number; base?: boolean }
 
+/** 基座：原点下方的三角形 */
+export const drawBase = (ax: Panel, alpha = 1) => ax.polygon([[-0.13, -0.11], [0.13, -0.11], [0, 0]], { fc: "#bbbbbb", ec: "#888888", alpha });
+
 /** 画 N 连杆（base = false 时不画基座，用于残影） */
 export function drawChain(ax: Panel, L: Vec, q: Vec, o: ChainOpts = {}): Vec[] {
   const pts = fkN(L, q), alpha = o.alpha ?? 1, color = o.color ?? GRAY;
-  if (o.base ?? true) ax.polygon([[-0.13, -0.11], [0.13, -0.11], [0, 0]], { fc: "#bbbbbb", ec: "#888888", alpha });
+  if (o.base ?? true) drawBase(ax, alpha);
   ax.line(pts, { color, lw: o.lw ?? 9, cap: "round", alpha });
-  for (const p of pts.slice(0, -1)) ax.circle(p, 0.05, { fc: "white", ec: color, lw: 2.5, alpha });
-  ax.circle(last(pts), 0.04, { fc: "k", alpha });
+  for (const p of pts.slice(0, -1)) ax.circle(p, 0.055, { fc: "white", ec: color, lw: 2.5, alpha });
+  ax.circle(last(pts), 0.045, { fc: "k", alpha });
   return pts;
 }
 
 /** 目标点：橙色十字 */
-export function target(ax: Panel, p: Vec, alpha = 1, color: Color = "#ff7f0e") {
+export function target(ax: Panel, p: Vec, alpha = 1, color: Color = ORANGE) {
   const r = 0.07;
   ax.line([[p[0] - r, p[1]], [p[0] + r, p[1]]], { color, lw: 2.5, alpha });
   ax.line([[p[0], p[1] - r], [p[0], p[1] + r]], { color, lw: 2.5, alpha });

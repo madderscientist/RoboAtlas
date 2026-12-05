@@ -1,5 +1,5 @@
 // 节点「雅可比」的场景动画
-import { BLUE, caption, header, matrix, RED, txt } from "@/engine/draw";
+import { BLUE, captions, header, matrix, RED, txt } from "@/engine/draw";
 import type { Fig } from "@/engine/fig";
 import { add, col, fade, linspace, mul } from "@/engine/math";
 import { arm2Canvas, drawArm2, fk2, jac2, Q0 } from "@/models/arm2";
@@ -39,11 +39,9 @@ export function jacobian(fig: Fig, t: number, T: number, part: string) {
   matrix(fig, 0.665, 0.335, [["$-l_1 s_1 - l_2 s_{12}$", "$-l_2 s_{12}$"], ["$l_1 c_1 + l_2 c_{12}$", "$l_2 c_{12}$"]],
     0.135, 0.07, 19, fade(t, 11.3));
   txt(fig, 0.665, 0.165, "（$s_1=\\sin q_1,\\ s_{12}=\\sin(q_1+q_2)$，$c$ 同理）", 14, fade(t, 11.3), "#666666");
-  if (phase === 0) {
-    caption(fig, "只让关节 1 转一点点：末端沿红箭头移动。红箭头 $J_1$ 垂直于“关节1→末端”的连线，\n大小等于这段连线的长度（图中按比例缩短）：关节 1 每转 1 弧度，末端走过的弧长就是这个半径。", fade(t, 0.3));
-  } else if (phase === 1) {
-    caption(fig, "只让关节 2 转一点点：末端沿蓝箭头移动。这两个箭头就是雅可比 $J$ 的两列。");
-  } else {
-    caption(fig, "雅可比 $J$ 是一张“放大表”：关节速度乘上 $J$，就得到末端速度。它随姿态 $q$ 变化。");
-  }
+  captions(fig, t, [
+    [0.3, "只让关节 1 转一点点：末端沿红箭头移动。红箭头 $J_1$ 垂直于“关节1→末端”的连线，\n大小等于这段连线的长度（图中按比例缩短）：关节 1 每转 1 弧度，末端走过的弧长就是这个半径。"],
+    [5, "只让关节 2 转一点点：末端沿蓝箭头移动。这两个箭头就是雅可比 $J$ 的两列。"],
+    [10, "雅可比 $J$ 是一张“放大表”：关节速度乘上 $J$，就得到末端速度。它随姿态 $q$ 变化。"],
+  ]);
 }

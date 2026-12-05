@@ -1,5 +1,5 @@
 // 节点「力 ≠ 运动：推棍子底部、推机械臂末端」的场景动画
-import { caption, fmt, GREEN, header, matrix, ORANGE, RED, txt } from "@/engine/draw";
+import { captions, fmt, GREEN, header, matrix, ORANGE, RED, txt } from "@/engine/draw";
 import type { Fig, Vec } from "@/engine/fig";
 import { add, clamp, deg, ease, fade, last, mul, searchsorted, sub } from "@/engine/math";
 import { animatePiper, at, ghostColors, lam, MARKS, P, piperPanels } from "@/models/piper";
@@ -26,11 +26,10 @@ export function dynamics(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.26, "$I_T\\,\\ddot\\theta \\;=\\; m\\,c\\,\\ddot x_T$", 24, fade(t, 9.5));
   txt(fig, 0.80, 0.26, "$I_T$：绕底部的转动惯量", 14, fade(t, 9.5), "#666666");
   txt(fig, 0.60, 0.195, "（$T$：被推的底部，$c$：质心到底部的距离，$\\theta$ 逆时针为正）", 14, fade(t, 9.5), "#666666");
-  if (t < 6) {
-    caption(fig, "想象太空里竖着一根棍子（没有重力），只在它的底部水平地推（就像推扫帚底部）：", fade(t, 0.3));
-  } else {
-    caption(fig, "底部被推着跑，上面的质量“拖后腿”——棍子一边平移一边倾倒。\n只给末端一个力，并不能保证末端只平移。");
-  }
+  captions(fig, t, [
+    [0.3, "想象太空里竖着一根棍子（没有重力），只在它的底部水平地推（就像推扫帚底部）："],
+    [6, "底部被推着跑，上面的质量“拖后腿”——棍子一边平移一边倾倒。\n只给末端一个力，并不能保证末端只平移。"],
+  ]);
 }
 
 export function piper(fig: Fig, t: number, T: number, part: string) {
@@ -87,13 +86,11 @@ export function piper(fig: Fig, t: number, T: number, part: string) {
   matrix(fig, 0.66, 0.35, [[fmt(lam(0, 0), 2), fmt(lam(0, 4), 2)], [fmt(lam(4, 0), 2), fmt(lam(4, 4), 2)]], 0.08, 0.06, 19, a);
   txt(fig, 0.84, 0.29, "非对角 ≠ 0", 17, a, RED);
   txt(fig, 0.61, 0.19, "→ 纯力也会产生转动加速度", 17, a, RED);
-  if (t < 3) {
-    caption(fig, "回到真实的 6 轴机械臂。理想条件下，只在末端施加一个水平力 $F$（红箭头）：", fade(t, 0.3));
-  } else if (t < 13) {
-    caption(fig, "末端一边平移一边偏转：走 50 mm 偏了约 10°。几乎全靠最轻的腕关节 J4 在摆，\n" +
-      "肩、肘（J2、J3）基本不动——这就是“推扫帚底部”。");
-  } else {
-    caption(fig, "原因：较重的腕部在末端上方约 0.26 m，末端质量矩阵 $\\Lambda$ 有“平移–转动”交叉项，\n" +
-      "纯力 $F$ 经过 $\\Lambda^{-1}$ 就带出了转动。");
-  }
+  captions(fig, t, [
+    [0.3, "回到真实的 6 轴机械臂。理想条件下，只在末端施加一个水平力 $F$（红箭头）："],
+    [3, "末端一边平移一边偏转：走 50 mm 偏了约 10°。几乎全靠最轻的腕关节 J4 在摆，\n" +
+      "肩、肘（J2、J3）基本不动——这就是“推扫帚底部”。"],
+    [13, "原因：较重的腕部在末端上方约 0.26 m，末端质量矩阵 $\\Lambda$ 有“平移–转动”交叉项，\n" +
+      "纯力 $F$ 经过 $\\Lambda^{-1}$ 就带出了转动。"],
+  ]);
 }

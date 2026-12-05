@@ -1,28 +1,15 @@
 // 节点「关节空间质量矩阵 M(q)」的场景动画
-import { BLUE, boxed, caption, fmt, GREEN, header, matrix, ORANGE, RED, torqueArc, txt } from "@/engine/draw";
+import { BLUE, boxed, captions, fmt, GREEN, header, matrix, ORANGE, RED, torqueArc, txt } from "@/engine/draw";
 import type { Fig, Vec } from "@/engine/fig";
-import { add, clamp, deg, ease, fade, inv2, type Mat, matvec, mul, sub } from "@/engine/math";
+import { add, clamp, deg, ease, fade, inv2, type Mat, matvec, mul, simulate, sub } from "@/engine/math";
 import { arm2Canvas, bias2, comJacobians, drawArm2, mass2, Q0 } from "@/models/arm2";
 
 /** 只给肩关节 1 N·m，从 Q0 静止出发（RK4，0.6 s） */
 const MASS_TAU = [1, 0];
 
-const MASS_SIM = (() => {
-  const acc = (q: Vec, v: Vec) => matvec(inv2(mass2(q)), sub(MASS_TAU, bias2(q, v)));
-  const out: { q: Vec; v: Vec; a: Vec }[] = [];
-  let q = [...Q0], v = [0, 0];
-  const dt = 0.002;
-  for (let k = 0; k <= 300; k++) {
-    out.push({ q: [...q], v: [...v], a: acc(q, v) });
-    const f = (s: Vec) => [s.slice(2), acc(s.slice(0, 2), s.slice(2))].flat();
-    const s0 = [...q, ...v];
-    const k1 = f(s0), k2 = f(add(s0, mul(k1, dt / 2))), k3 = f(add(s0, mul(k2, dt / 2))), k4 = f(add(s0, mul(k3, dt)));
-    const s1 = s0.map((x, i) => x + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
-    q = s1.slice(0, 2);
-    v = s1.slice(2);
-  }
-  return out;
-})();
+const acc = (q: Vec, v: Vec) => matvec(inv2(mass2(q)), sub(MASS_TAU, bias2(q, v)));
+const MASS_SIM = simulate((s) => [...s.slice(2), ...acc(s.slice(0, 2), s.slice(2))], [...Q0, 0, 0], 0.6, 0.002, 0.002)
+  .map((s) => ({ q: s.slice(0, 2), a: acc(s.slice(0, 2), s.slice(2)) }));
 
 /** 2×2 质量矩阵，非对角元标红 */
 function massMatrix(fig: Fig, x: number, y: number, M: Mat, alpha: number, rowh = 0.06, size = 19) {
@@ -58,14 +45,12 @@ export function mass_intro(fig: Fig, t: number, T: number, part: string) {
   massMatrix(fig, 0.69, 0.37, mass2(Q0), fade(t, 12.5));
   txt(fig, 0.58, 0.235, "非对角 $M_{12} \\neq 0$：一个关节的力矩会带动另一个关节", 15, fade(t, 13.5), RED);
   txt(fig, 0.58, 0.18, "（均匀细杆各 1 kg，$l_1$ = 1 m，$l_2$ = 0.8 m，无重力）", 13, fade(t, 13.5), "#666666");
-  if (t < 3.5) {
-    caption(fig, "一个关节时：力矩 = 转动惯量 × 角加速度，转动惯量 $I$ 只是一个数。", fade(t, 0.3));
-  } else if (t < 12) {
-    caption(fig, "两连杆：只给肩关节力矩（红），肘关节不给力矩。\n肘关节却往回甩（蓝）——而且角加速度比肩关节还大。");
-  } else {
-    caption(fig, "$\\tau = M(q)\\,\\ddot q$：$M$ 是 2×2 矩阵。非对角元把两个关节耦合在一起；\n" +
-      "$M$ 还随姿态 $q$ 变化，所以写成 $M(q)$。");
-  }
+  captions(fig, t, [
+    [0.3, "一个关节时：力矩 = 转动惯量 × 角加速度，转动惯量 $I$ 只是一个数。"],
+    [3.5, "两连杆：只给肩关节力矩（红），肘关节不给力矩。\n肘关节却往回甩（蓝）——而且角加速度比肩关节还大。"],
+    [12, "$\\tau = M(q)\\,\\ddot q$：$M$ 是 2×2 矩阵。非对角元把两个关节耦合在一起；\n" +
+      "$M$ 还随姿态 $q$ 变化，所以写成 $M(q)$。"],
+  ]);
 }
 
 export function mass_formula(fig: Fig, t: number, T: number, part: string) {
@@ -102,13 +87,11 @@ export function mass_formula(fig: Fig, t: number, T: number, part: string) {
   massMatrix(fig, 0.76, 0.355, mass2(q), c, 0.05, 17);
   txt(fig, 0.58, 0.215, "肘弯起来 → $M_{11}$ 变小：肩关节转起来更轻", 15, fade(t, 15.0), BLUE);
   txt(fig, 0.58, 0.17, "下一步：$\\Lambda = (J\\,M^{-1}J^\\top)^{-1}$，把 $M$ 搬到末端", 15, fade(t, 17.5), GREEN);
-  if (t < 4) {
-    caption(fig, "用关节速度写出整条手臂的动能，系数就是 $M(q)$——就像 $\\frac{1}{2}m\\mathit{v}^2$ 里的 $m$。", fade(t, 0.3));
-  } else if (t < 12.5) {
-    caption(fig, "每根连杆：质心平动动能 + 绕质心转动动能。质心速度 = 它自己的雅可比 × $\\dot q$（绿箭头）。\n" +
-      "全部加起来、提出 $\\dot q$，中间剩下的就是 $M(q)$。");
-  } else {
-    caption(fig, "把肘关节弯起来：前臂离肩更近，$M_{11}$ 变小，肩关节转起来更轻。\n" +
-      "下一步：把 $M$ 经过雅可比“搬”到末端，就得到末端质量矩阵 $\\Lambda$。");
-  }
+  captions(fig, t, [
+    [0.3, "用关节速度写出整条手臂的动能，系数就是 $M(q)$——就像 $\\frac{1}{2}m\\mathit{v}^2$ 里的 $m$。"],
+    [4, "每根连杆：质心平动动能 + 绕质心转动动能。质心速度 = 它自己的雅可比 × $\\dot q$（绿箭头）。\n" +
+      "全部加起来、提出 $\\dot q$，中间剩下的就是 $M(q)$。"],
+    [12.5, "把肘关节弯起来：前臂离肩更近，$M_{11}$ 变小，肩关节转起来更轻。\n" +
+      "下一步：把 $M$ 经过雅可比“搬”到末端，就得到末端质量矩阵 $\\Lambda$。"],
+  ]);
 }

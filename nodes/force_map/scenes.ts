@@ -1,5 +1,5 @@
 // 节点「力的映射：τ = JᵀF，以及为什么是转置」的场景动画
-import { BLUE, boxed, caption, fmt, GREEN, header, RED, torqueArc, txt } from "@/engine/draw";
+import { BLUE, boxed, captions, fmt, GREEN, header, RED, torqueArc, txt } from "@/engine/draw";
 import type { Fig } from "@/engine/fig";
 import { add, col, fade, matvec, mul, transpose, unit } from "@/engine/math";
 import { arm2Canvas, drawArm2, jac2, Q0, wall } from "@/models/arm2";
@@ -39,13 +39,12 @@ export function force(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.355, `$\\tau_1 = J_1\\cdot F = ${fmt(tau[0])}$ N·m`, 21, a2, RED);
   txt(fig, 0.58, 0.28, `$\\tau_2 = J_2\\cdot F = ${fmt(tau[1])}$ N·m`, 21, a2, BLUE);
   txt(fig, 0.58, 0.21, `（$F$ = ${FORCE_N} N 水平向右，$l_1$ = 1 m，$l_2$ = 0.8 m；负号 = 顺时针）`, 13, a2, "#666666");
-  if (t < 10) {
-    caption(fig, "推墙时末端不动，但每个关节的电机都得使劲。\n" +
-      "$\\tau$（tau）= 关节力矩，就是每个关节电机输出的扭矩。用“功率守恒”一步就能算出来。", fade(t, 0.3));
-  } else {
-    caption(fig, "每个关节的力矩 = 它那一列（红/蓝箭头）与 $F$ 的点积：\n" +
-      "$F$ 越顺着这个关节能推动的方向，这个关节就越要出力。");
-  }
+  captions(fig, t, [
+    [0.3, "推墙时末端不动，但每个关节的电机都得使劲。\n" +
+      "$\\tau$（tau）= 关节力矩，就是每个关节电机输出的扭矩。用“功率守恒”一步就能算出来。"],
+    [10, "每个关节的力矩 = 它那一列（红/蓝箭头）与 $F$ 的点积：\n" +
+      "$F$ 越顺着这个关节能推动的方向，这个关节就越要出力。"],
+  ]);
 }
 
 export function why_transpose(fig: Fig, t: number, T: number, part: string) {
@@ -68,10 +67,9 @@ export function why_transpose(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.36, "③ 只用几何，不需要质量；接近奇异也不会爆", 18, fade(t, 7.5));
   txt(fig, 0.58, 0.25, "阻抗控制：$\\tau = J^\\top(K\\,e - D\\,\\dot p)$", 21, fade(t, 9.0));
   txt(fig, 0.60, 0.185, "→ 末端像一根弹簧，静止时一点不差", 17, fade(t, 9.5), "#444444");
-  if (t < 4.5) {
-    caption(fig, "速度从关节到末端乘 $J$；反过来由末端速度求关节速度，才用 $J$ 的逆。\n" +
-      "力的方向正好相反（从末端到关节），用的是转置。", fade(t, 0.3));
-  } else {
-    caption(fig, "所以笛卡尔阻抗控制用 $J^\\top$：只靠几何，就能让末端在静止时像一根精确的弹簧。");
-  }
+  captions(fig, t, [
+    [0.3, "速度从关节到末端乘 $J$；反过来由末端速度求关节速度，才用 $J$ 的逆。\n" +
+      "力的方向正好相反（从末端到关节），用的是转置。"],
+    [4.5, "所以笛卡尔阻抗控制用 $J^\\top$：只靠几何，就能让末端在静止时像一根精确的弹簧。"],
+  ]);
 }

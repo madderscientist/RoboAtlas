@@ -1,5 +1,5 @@
 // 节点「逆运动学」的场景动画：问题（多解 / 无解）与两连杆解析解
-import { BLUE, caption, fmt, GRAY, header, RED, txt } from "@/engine/draw";
+import { BLUE, captions, fmt, GRAY, header, RED, txt } from "@/engine/draw";
 import type { Fig, Panel, Vec } from "@/engine/fig";
 import { add, deg, fade, linspace, mul, sub, track, unit } from "@/engine/math";
 import { arm2Canvas, drawArm2, fk2, ik2, L1, L2 } from "@/models/arm2";
@@ -55,15 +55,12 @@ export function ik_problem(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.39, "6 轴臂求 6 维位姿：常见构型最多 8 组解", 18, fade(t, 21.0));
   txt(fig, 0.58, 0.28, `目标到基座 ${fmt(rt[0], 2)} m（可达范围 ${fmt(L1 - L2, 2)} ~ ${fmt(L1 + L2, 2)} m）`, 16,
     fade(t, 12.5), ok ? "#555555" : RED);
-  if (t < 6.5) {
-    caption(fig, "正运动学给角度算位置；逆运动学（IK）反过来：给末端目标 $p_d$（橙色十字），求关节角 $q$。", fade(t, 0.3));
-  } else if (t < 12.5) {
-    caption(fig, "两连杆够得着目标时通常有两个解：灰色和蓝色两种姿态，末端都落在目标上。");
-  } else if (t < 18.5) {
-    caption(fig, "浅蓝色圆环是工作空间：比 $l_1+l_2$ 远、或比 $|l_1-l_2|$ 近的点都够不着——无解。");
-  } else {
-    caption(fig, "关节数比任务维度多时（比如三连杆只管平面上一个点）有无穷多个解，\n需要额外的准则挑一个——后面的节点会讲。");
-  }
+  captions(fig, t, [
+    [0.3, "正运动学给角度算位置；逆运动学（IK）反过来：给末端目标 $p_d$（橙色十字），求关节角 $q$。"],
+    [6.5, "两连杆够得着目标时通常有两个解：灰色和蓝色两种姿态，末端都落在目标上。"],
+    [12.5, "浅蓝色圆环是工作空间：比 $l_1+l_2$ 远、或比 $|l_1-l_2|$ 近的点都够不着——无解。"],
+    [18.5, "关节数比任务维度多时（比如三连杆只管平面上一个点）有无穷多个解，\n需要额外的准则挑一个——后面的节点会讲。"],
+  ]);
 }
 
 export function ik_analytic(fig: Fig, t: number, T: number, part: string) {
@@ -110,13 +107,10 @@ export function ik_analytic(fig: Fig, t: number, T: number, part: string) {
     Math.abs(c2) > 1 ? RED : "k");
   txt(fig, 0.58, 0.27, "解析解：快、准、能列出全部解，但要针对构型推导", 16, fade(t, 19.0));
   txt(fig, 0.58, 0.21, "腕部三轴交于一点的 6 轴臂：先求腕心位置，再求姿态", 15, fade(t, 22.0), "#555555");
-  if (t < 6.5) {
-    caption(fig, "两连杆可以直接用几何求解：基座、肘、末端构成一个三角形，三条边的长度都知道。", fade(t, 0.3));
-  } else if (t < 14.5) {
-    caption(fig, "余弦定理给出 $\\cos q_2$，正负两个 $q_2$ 对应两个解（灰、蓝）；\n再用两个角相减得到 $q_1$（以灰色的解为例）。");
-  } else if (t < 19.0) {
-    caption(fig, "目标太远或太近时 $|\\cos q_2| > 1$，arccos 没有意义：够不着，无解。");
-  } else {
-    caption(fig, "解析解又快又准，但要针对具体构型推导；构型一般、或者关节冗余时，就要用数值方法。");
-  }
+  captions(fig, t, [
+    [0.3, "两连杆可以直接用几何求解：基座、肘、末端构成一个三角形，三条边的长度都知道。"],
+    [6.5, "余弦定理给出 $\\cos q_2$，正负两个 $q_2$ 对应两个解（灰、蓝）；\n再用两个角相减得到 $q_1$（以灰色的解为例）。"],
+    [14.5, "目标太远或太近时 $|\\cos q_2| > 1$，arccos 没有意义：够不着，无解。"],
+    [19.0, "解析解又快又准，但要针对具体构型推导；构型一般、或者关节冗余时，就要用数值方法。"],
+  ]);
 }

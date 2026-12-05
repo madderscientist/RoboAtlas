@@ -1,5 +1,5 @@
 // 节点「数值 IK」的场景动画：线性化、牛顿迭代、转置法
-import { BLUE, caption, chart, fmt, GRAY, GREEN, header, ORANGE, RED, txt } from "@/engine/draw";
+import { BLUE, captions, chart, fmt, GRAY, GREEN, header, ORANGE, RED, txt } from "@/engine/draw";
 import type { Fig, Panel, Vec } from "@/engine/fig";
 import { add, clamp, ease, fade, inv2, last, linspace, matvec, mul, norm, sub, transpose } from "@/engine/math";
 import { arm2Canvas, drawArm2, fk2, jac2, Q0 } from "@/models/arm2";
@@ -73,14 +73,12 @@ export function ik_linearize(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.47, "$J\\,\\Delta q = p_d - f(q) = e$", 22, fade(t, 11.5));
   txt(fig, 0.60, 0.385, "关节数 = 任务维度时 $J$ 是方阵：$\\Delta q = J^{-1}e$", 18, fade(t, 15.0));
   txt(fig, 0.58, 0.27, `按 $\\Delta q$ 走一步：误差 ${fmt(err(Q0), 2)} m → ${fmt(err(NEWTON[1]), 2)} m`, 18, done, RED);
-  if (t < 10.5) {
-    caption(fig, "数值解：不去求 $f$ 的反函数，只在当前姿态附近把 $f$ 近似成线性的。", fade(t, 0.3));
-  } else if (t < 21) {
-    caption(fig, "橙色箭头是误差 $e$（末端 → 目标）。按线性模型，关节走 $\\Delta q = J^{-1}e$，末端正好到目标。");
-  } else {
-    caption(fig, "但 $J$ 只在当前姿态附近准：真按 $\\Delta q$ 转过去，末端走的是曲线（蓝），\n" +
-      "绿点是线性模型预测的位置。最后落在目标附近，而不是目标上。");
-  }
+  captions(fig, t, [
+    [0.3, "数值解：不去求 $f$ 的反函数，只在当前姿态附近把 $f$ 近似成线性的。"],
+    [10.5, "橙色箭头是误差 $e$（末端 → 目标）。按线性模型，关节走 $\\Delta q = J^{-1}e$，末端正好到目标。"],
+    [21, "但 $J$ 只在当前姿态附近准：真按 $\\Delta q$ 转过去，末端走的是曲线（蓝），\n" +
+      "绿点是线性模型预测的位置。最后落在目标附近，而不是目标上。"],
+  ]);
 }
 
 export function ik_iterate(fig: Fig, t: number, T: number, part: string) {
@@ -110,13 +108,11 @@ export function ik_iterate(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.58, 0.37, "蓝色：只在计算里“试走”，真机（灰）还没动", 16, fade(t, 11.0), BLUE);
   txt(fig, 0.58, 0.31, "算准了再执行；每个控制周期都从当前姿态重新迭代 → 闭环", 16, fade(t, 14.0));
   txt(fig, 0.58, 0.22, "关节限位：每步后 $q \\leftarrow \\operatorname{clip}(q,\\ q_{\\min},\\ q_{\\max})$", 17, fade(t, 22.5));
-  if (t < 11) {
-    caption(fig, "每一步都在新的姿态重新算 $J$、重新线性化。离目标越近，线性近似越准，\n误差下降得越快（牛顿法：误差大致按平方缩小）。", fade(t, 0.3));
-  } else if (t < 22.5) {
-    caption(fig, "这些迭代都在计算里完成，像先在脑子里试走几步；算准了，真机再动。");
-  } else {
-    caption(fig, "关节有限位时，每次迭代后把 $q$ 截断到范围内；下一步会在新的 $J$ 下继续修正误差。");
-  }
+  captions(fig, t, [
+    [0.3, "每一步都在新的姿态重新算 $J$、重新线性化。离目标越近，线性近似越准，\n误差下降得越快（牛顿法：误差大致按平方缩小）。"],
+    [11, "这些迭代都在计算里完成，像先在脑子里试走几步；算准了，真机再动。"],
+    [22.5, "关节有限位时，每次迭代后把 $q$ 截断到范围内；下一步会在新的 $J$ 下继续修正误差。"],
+  ]);
 }
 
 /** 末端和目标之间的弹簧（锯齿线） */
@@ -160,11 +156,9 @@ export function ik_transpose(fig: Fig, t: number, T: number, part: string) {
   const fast = fade(t, 21.5);
   c.line(JT_FAST.map((qk, k) => [k, lg(err(qk))]), { color: GRAY, lw: 1.5, alpha: fast });
   c.text(100, lg(err(last(JT_FAST))) + 0.15, "$\\alpha = 0.8$：振荡", { size: 12, color: GRAY, ha: "right", va: "bottom", alpha: fast });
-  if (t < 12) {
-    caption(fig, "不求逆：把误差平方的一半当代价，沿负梯度 $J^\\top e$ 走一小步（梯度下降）。", fade(t, 0.3));
-  } else if (t < 21.5) {
-    caption(fig, "物理意义：末端挂一根弹簧拉向目标，弹簧力经 $J^\\top$ 变成关节力矩——\n和「力的映射」里的 $\\tau = J^\\top F$ 是同一件事。");
-  } else {
-    caption(fig, "转置法不会在奇异点爆掉，但收敛慢（上百步 vs 牛顿法几步），\n步长 $\\alpha$ 还要调：太大会来回振荡、不收敛。");
-  }
+  captions(fig, t, [
+    [0.3, "不求逆：把误差平方的一半当代价，沿负梯度 $J^\\top e$ 走一小步（梯度下降）。"],
+    [12, "物理意义：末端挂一根弹簧拉向目标，弹簧力经 $J^\\top$ 变成关节力矩——\n和「力的映射」里的 $\\tau = J^\\top F$ 是同一件事。"],
+    [21.5, "转置法不会在奇异点爆掉，但收敛慢（上百步 vs 牛顿法几步），\n步长 $\\alpha$ 还要调：太大会来回振荡、不收敛。"],
+  ]);
 }

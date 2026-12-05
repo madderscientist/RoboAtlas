@@ -1,5 +1,5 @@
 // 节点「OSC 验证：棍子与机械臂」的场景动画
-import { caption, fmt, GRAY, GREEN, header, matrix, ORANGE, RED, torqueArc, txt } from "@/engine/draw";
+import { captions, fmt, GRAY, GREEN, header, matrix, ORANGE, RED, torqueArc, txt } from "@/engine/draw";
 import type { Fig, Vec } from "@/engine/fig";
 import { add, clamp, deg, ease, fade, last, mul, norm, sub } from "@/engine/math";
 import { animatePiper, drawPiper, lam, P, piperPanels } from "@/models/piper";
@@ -40,12 +40,11 @@ export function osc_stick(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.83, 0.385, "← 绕底部的力矩", 14, fade(t, 8.0), "#444444");
   txt(fig, 0.58, 0.30, "力 $m a_x$ + 力矩 $-mc\\,a_x$ = 在质心处推 $m a_x$！", 18, fade(t, 12.0), GREEN);
   txt(fig, 0.58, 0.225, "OSC 自动算出了「推质心」", 16, fade(t, 13.5));
-  if (t < 12) {
-    caption(fig, "左：底部只给纯力，棍子会倒。右：按 $F = \\Lambda a$ 给“力 + 力矩”（红色弧线），棍子纯平移。", fade(t, 0.3));
-  } else {
-    caption(fig, "底部的“力 + 力矩”等效于在质心推一个力（绿色虚线）。对单个刚体，OSC 的答案就是“推质心”；\n" +
-      "机械臂的 $\\Lambda$ 更复杂，没有现成的“质心”，但 OSC 照样能算出该给的 $F$。");
-  }
+  captions(fig, t, [
+    [0.3, "左：底部只给纯力，棍子会倒。右：按 $F = \\Lambda a$ 给“力 + 力矩”（红色弧线），棍子纯平移。"],
+    [12, "底部的“力 + 力矩”等效于在质心推一个力（绿色虚线）。对单个刚体，OSC 的答案就是“推质心”；\n" +
+      "机械臂的 $\\Lambda$ 更复杂，没有现成的“质心”，但 OSC 照样能算出该给的 $F$。"],
+  ]);
 }
 
 export function osc_piper(fig: Fig, t: number, T: number, part: string) {
@@ -82,10 +81,9 @@ export function osc_piper(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.61, 0.30, `末端行程 ${fmt(progress * 1000)} mm    偏转 ${fmt(rot, 2)}°`, 18, fade(t, 10.0));
   txt(fig, 0.61, 0.235, `J2 ${fmt(dq[1], 1, true)}°   J3 ${fmt(dq[2], 1, true)}°   J4 ${fmt(dq[3], 1, true)}°`, 16, fade(t, 10.0));
   txt(fig, 0.61, 0.185, "三个关节一起转，角度之和≈0 → 姿态不变", 14, fade(t, 18.0), "#444444");
-  if (t < 10) {
-    caption(fig, "把机械臂的 $\\Lambda$ 代进去：要沿 $x$ 纯平移，末端需要的是一个“向下斜、\n" +
-      `并且穿过 TCP 上方 ${Math.round(height * 1000)} mm”的力（绿色）——既移了作用点，又改了方向。`, fade(t, 0.3));
-  } else {
-    caption(fig, `绿色：OSC。肩、肘、腕三个关节协同转动，末端只平移、不偏转。\n浅蓝：只给纯力 $J^\\top F$ 的结果（偏 ${fmt(last(P.jt.rot))}°）。`);
-  }
+  captions(fig, t, [
+    [0.3, "把机械臂的 $\\Lambda$ 代进去：要沿 $x$ 纯平移，末端需要的是一个“向下斜、\n" +
+      `并且穿过 TCP 上方 ${Math.round(height * 1000)} mm”的力（绿色）——既移了作用点，又改了方向。`],
+    [10, `绿色：OSC。肩、肘、腕三个关节协同转动，末端只平移、不偏转。\n浅蓝：只给纯力 $J^\\top F$ 的结果（偏 ${fmt(last(P.jt.rot))}°）。`],
+  ]);
 }

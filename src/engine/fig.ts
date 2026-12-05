@@ -66,6 +66,20 @@ function eqHtml(it: EqItem): string {
   }).join("")}</span>`;
 }
 
+/** 像素坐标的折线路径 */
+function trace(ctx: CanvasRenderingContext2D, points: Vec[]) {
+  ctx.beginPath();
+  points.forEach(([X, Y], k) => (k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y)));
+}
+
+/** 像素坐标里从 from 指向 tip 的箭头：[左翼, 右翼, 箭杆该停的位置] */
+function headPoints(tip: Vec, from: Vec, ms: number): Vec[] {
+  const n = Math.hypot(tip[0] - from[0], tip[1] - from[1]) || 1;
+  const dx = (tip[0] - from[0]) / n, dy = (tip[1] - from[1]) / n, len = 0.4 * ms * PT, half = 0.2 * ms * PT;
+  return [[tip[0] - dx * len - dy * half, tip[1] - dy * len + dx * half], [tip[0] - dx * len + dy * half, tip[1] - dy * len - dx * half],
+    [tip[0] - dx * len * 0.8, tip[1] - dy * len * 0.8]];
+}
+
 const itemKey = (it: TextItem | EqItem) => it.kind === "eq"
   ? "eq|" + it.pieces.map((p) => p[0] + p[1]).join("|") + "|" + (it.braces ?? []).map((b) => b.i + b.label + b.color + (b.drop ?? 0.035)).join("|")
   : "t|" + it.s;
@@ -196,14 +210,19 @@ export class Panel {
     }
   }
 
-  private clipped(draw: () => void) {
-    if (!this.clip) return draw();
-    this.ctx.save();
-    this.ctx.beginPath();
-    this.ctx.rect(...this.clip);
-    this.ctx.clip();
-    draw();
-    this.ctx.restore();
+  /** 每个图元单独 save/restore：透明度、虚线、裁剪等状态不会漏到下一个图元；alpha ≤ 0 时不画 */
+  private draw(alpha: number | undefined, paint: (ctx: CanvasRenderingContext2D) => void) {
+    if ((alpha ?? 1) <= 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.lineJoin = "round";
+    if (this.clip) {
+      ctx.beginPath();
+      ctx.rect(...this.clip);
+      ctx.clip();
+    }
+    paint(ctx);
+    ctx.restore();
   }
 
   /** 数据坐标 → 画布像素（1280×720 逻辑像素） */
@@ -217,15 +236,17 @@ export class Panel {
     return [X / W, 1 - Y / H];
   }
 
+  private dash(ls: LineStyle | undefined, lw: number) {
+    this.ctx.setLineDash(ls && DASH[ls] ? DASH[ls].map((v) => v * lw) : []);
+  }
+
   private stroke(o: StrokeOpts) {
-    const ctx = this.ctx;
-    const lw = (o.lw ?? 1.5) * PT;
+    const ctx = this.ctx, lw = (o.lw ?? 1.5) * PT;
     ctx.lineWidth = lw;
     ctx.strokeStyle = css(o.color ?? "#000");
     ctx.globalAlpha = o.alpha ?? 1;
     ctx.lineCap = o.cap ?? "butt";
-    ctx.lineJoin = "round";
-    ctx.setLineDash(o.ls && DASH[o.ls] ? DASH[o.ls].map((v) => v * lw) : []);
+    this.dash(o.ls, lw);
   }
 
   private fillStroke(o: ShapeOpts) {
@@ -239,58 +260,43 @@ export class Panel {
       const lw = (o.lw ?? 1) * PT;
       ctx.lineWidth = lw;
       ctx.strokeStyle = css(o.ec);
-      ctx.setLineDash(o.ls && DASH[o.ls] ? DASH[o.ls].map((v) => v * lw) : []);
+      this.dash(o.ls, lw);
       ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-  }
-
-  private path(points: Vec[]) {
-    this.ctx.beginPath();
-    points.forEach((p, k) => {
-      const [X, Y] = this.px(p);
-      if (k) this.ctx.lineTo(X, Y);
-      else this.ctx.moveTo(X, Y);
-    });
   }
 
   line(points: Vec[], o: StrokeOpts = {}) {
-    if ((o.alpha ?? 1) <= 0 || points.length < 2) return;
-    this.clipped(() => {
+    if (points.length < 2) return;
+    this.draw(o.alpha, (ctx) => {
       this.stroke(o);
-      this.path(points);
-      this.ctx.stroke();
-      this.ctx.globalAlpha = 1;
+      trace(ctx, points.map((p) => this.px(p)));
+      ctx.stroke();
     });
   }
 
   circle(center: Vec, r: number, o: ShapeOpts = {}) {
-    if ((o.alpha ?? 1) <= 0) return;
-    this.clipped(() => {
+    this.draw(o.alpha, (ctx) => {
       const [X, Y] = this.px(center);
-      this.ctx.beginPath();
-      this.ctx.arc(X, Y, r * this.sx, 0, 2 * Math.PI);
+      ctx.beginPath();
+      ctx.arc(X, Y, r * this.sx, 0, 2 * Math.PI);
       this.fillStroke(o);
     });
   }
 
   /** 屏幕尺寸固定的圆点（ms 单位 pt，同 plot(..., "o")） */
   dot(p: Vec, o: DotOpts = {}) {
-    if ((o.alpha ?? 1) <= 0) return;
-    this.clipped(() => {
+    this.draw(o.alpha, (ctx) => {
       const [X, Y] = this.px(p);
-      this.ctx.beginPath();
-      this.ctx.arc(X, Y, ((o.ms ?? 6) * PT) / 2, 0, 2 * Math.PI);
+      ctx.beginPath();
+      ctx.arc(X, Y, ((o.ms ?? 6) * PT) / 2, 0, 2 * Math.PI);
       this.fillStroke({ fc: o.color ?? "#000", alpha: o.alpha });
     });
   }
 
   polygon(points: Vec[], o: ShapeOpts = {}) {
-    if ((o.alpha ?? 1) <= 0) return;
-    this.clipped(() => {
-      this.path(points);
-      this.ctx.closePath();
-      this.ctx.setLineDash([]);
+    this.draw(o.alpha, (ctx) => {
+      trace(ctx, points.map((p) => this.px(p)));
+      ctx.closePath();
       this.fillStroke(o);
     });
   }
@@ -298,121 +304,82 @@ export class Panel {
   rect(x: number, y: number, w: number, h: number, o: RectOpts = {}) {
     this.polygon([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { ...o, fc: o.fill === false ? null : o.fc });
     if (!o.hatch) return;
-    this.clipped(() => {
-      const ctx = this.ctx;
+    this.draw(o.alpha, (ctx) => {
       const [X0, Y1] = this.px([x, y]), [X1, Y0] = this.px([x + w, y + h]);
-      ctx.save();
       ctx.beginPath();
       ctx.rect(X0, Y0, X1 - X0, Y1 - Y0);
       ctx.clip();
       ctx.strokeStyle = css(o.ec ?? "#000");
       ctx.lineWidth = PT;
-      ctx.setLineDash([]);
       ctx.beginPath();
       for (let s = -(Y1 - Y0); s < X1 - X0; s += 7) {
         ctx.moveTo(X0 + s, Y1);
         ctx.lineTo(X0 + s + (Y1 - Y0), Y0);
       }
       ctx.stroke();
-      ctx.restore();
     });
   }
 
   /** 椭圆弧，角度单位度，从 th1 逆时针到 th2（同 matplotlib Arc） */
   arc(center: Vec, w: number, h: number, th1: number, th2: number, o: StrokeOpts = {}) {
-    if ((o.alpha ?? 1) <= 0) return;
-    this.clipped(() => {
+    this.draw(o.alpha, (ctx) => {
       const [X, Y] = this.px(center);
       this.stroke(o);
-      this.ctx.beginPath();
-      this.ctx.ellipse(X, Y, (w / 2) * this.sx, (h / 2) * this.sy, 0, (-th1 * Math.PI) / 180, (-th2 * Math.PI) / 180, true);
-      this.ctx.stroke();
-      this.ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.ellipse(X, Y, (w / 2) * this.sx, (h / 2) * this.sy, 0, (-th1 * Math.PI) / 180, (-th2 * Math.PI) / 180, true);
+      ctx.stroke();
     });
   }
 
   /** 在像素坐标 tip 处画实心三角箭头，返回箭杆应停的位置 */
   private head(tip: Vec, from: Vec, color: Color, ms: number, alpha: number): Vec {
-    const ctx = this.ctx;
-    const [X, Y] = tip;
-    let dx = X - from[0], dy = Y - from[1];
-    const n = Math.hypot(dx, dy) || 1;
-    dx /= n;
-    dy /= n;
-    const len = 0.4 * ms * PT, half = 0.2 * ms * PT;
+    const ctx = this.ctx, [left, right, stop] = headPoints(tip, from, ms);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = css(color);
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(X, Y);
-    ctx.lineTo(X - dx * len - dy * half, Y - dy * len + dx * half);
-    ctx.lineTo(X - dx * len + dy * half, Y - dy * len - dx * half);
+    trace(ctx, [tip, left, right]);
     ctx.closePath();
     ctx.fill();
-    ctx.globalAlpha = 1;
-    return [X - dx * len * 0.8, Y - dy * len * 0.8];
+    return stop;
   }
 
   /** 实心三角箭头（同 FancyArrowPatch "-|>"），vec 为数据坐标里的箭头向量 */
   arrow(start: Vec, vec: Vec, color: Color, o: ArrowOpts = {}) {
-    const alpha = o.alpha ?? 1;
-    if (alpha <= 0 || Math.hypot(vec[0], vec[1]) < 1e-9) return;
-    this.clipped(() => {
-      const a = this.px(start), b = this.px([start[0] + vec[0], start[1] + vec[1]]);
-      const base = this.head(b, a, color, o.ms ?? 20, alpha);
+    if (Math.hypot(vec[0], vec[1]) < 1e-9) return;
+    this.draw(o.alpha, (ctx) => {
+      const alpha = o.alpha ?? 1, a = this.px(start);
+      const stop = this.head(this.px([start[0] + vec[0], start[1] + vec[1]]), a, color, o.ms ?? 20, alpha);
       this.stroke({ color, lw: o.lw ?? 3, alpha, ls: o.ls });
-      this.ctx.beginPath();
-      this.ctx.moveTo(a[0], a[1]);
-      this.ctx.lineTo(base[0], base[1]);
-      this.ctx.stroke();
-      this.ctx.globalAlpha = 1;
+      trace(ctx, [a, stop]);
+      ctx.stroke();
     });
   }
 
   /** 两端箭头（同 annotate arrowstyle="<->"） */
   dblArrow(p0: Vec, p1: Vec, color: Color, o: ArrowOpts = {}) {
-    const alpha = o.alpha ?? 1;
-    if (alpha <= 0) return;
-    this.clipped(() => {
-      const ctx = this.ctx;
+    this.draw(o.alpha, (ctx) => {
       const a = this.px(p0), b = this.px(p1);
-      this.stroke({ color, lw: o.lw ?? 1.5, alpha });
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1]);
-      ctx.lineTo(b[0], b[1]);
+      this.stroke({ color, lw: o.lw ?? 1.5, alpha: o.alpha });
+      trace(ctx, [a, b]);
       ctx.stroke();
-      const ms = o.ms ?? 10, len = 0.4 * ms * PT, half = 0.2 * ms * PT;
       for (const [tip, from] of [[a, b], [b, a]]) {
-        let dx = tip[0] - from[0], dy = tip[1] - from[1];
-        const n = Math.hypot(dx, dy) || 1;
-        dx /= n;
-        dy /= n;
-        ctx.beginPath();
-        ctx.moveTo(tip[0] - dx * len - dy * half, tip[1] - dy * len + dx * half);
-        ctx.lineTo(tip[0], tip[1]);
-        ctx.lineTo(tip[0] - dx * len + dy * half, tip[1] - dy * len - dx * half);
+        const [left, right] = headPoints(tip, from, o.ms ?? 10);
+        trace(ctx, [left, tip, right]);
         ctx.stroke();
       }
-      ctx.globalAlpha = 1;
     });
   }
 
   /** 弯箭头（同 connectionstyle="arc3,rad=..."） */
   curvedArrow(p0: Vec, p1: Vec, rad: number, color: Color, o: ArrowOpts = {}) {
-    const alpha = o.alpha ?? 1;
-    if (alpha <= 0) return;
-    this.clipped(() => {
-      const mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
-      const d = [p1[0] - p0[0], p1[1] - p0[1]];
-      const c = this.px([mid[0] + rad * d[1], mid[1] - rad * d[0]]);
-      const a = this.px(p0), b = this.px(p1);
-      const base = this.head(b, c, color, o.ms ?? 18, alpha);
+    this.draw(o.alpha, (ctx) => {
+      const alpha = o.alpha ?? 1, d = [p1[0] - p0[0], p1[1] - p0[1]];
+      const c = this.px([(p0[0] + p1[0]) / 2 + rad * d[1], (p0[1] + p1[1]) / 2 - rad * d[0]]), a = this.px(p0);
+      const stop = this.head(this.px(p1), c, color, o.ms ?? 18, alpha);
       this.stroke({ color, lw: o.lw ?? 2.5, alpha });
-      this.ctx.beginPath();
-      this.ctx.moveTo(a[0], a[1]);
-      this.ctx.quadraticCurveTo(c[0], c[1], base[0], base[1]);
-      this.ctx.stroke();
-      this.ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.quadraticCurveTo(c[0], c[1], stop[0], stop[1]);
+      ctx.stroke();
     });
   }
 

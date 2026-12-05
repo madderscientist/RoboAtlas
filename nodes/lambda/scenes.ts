@@ -1,5 +1,5 @@
 // 节点「末端质量矩阵 Λ」的场景动画
-import { caption, fmt, GRAY, GREEN, header, matrix, ORANGE, RED, txt } from "@/engine/draw";
+import { captions, fmt, GRAY, GREEN, header, matrix, ORANGE, RED, txt } from "@/engine/draw";
 import type { Fig, Panel } from "@/engine/fig";
 import { add, clamp, deg, dot, eig2sym, fade, inv2, linspace, matmul, matvec, mul, sub, transpose, unit } from "@/engine/math";
 import { arm2Canvas, drawArm2, jac2, mass2, Q0 } from "@/models/arm2";
@@ -40,16 +40,14 @@ export function lambda_intro(fig: Fig, t: number, T: number, part: string) {
   txt(fig, 0.60, 0.335, `加速度偏离力的方向  ${fmt(deviation, 0, true)}°`, 19, shown, GREEN);
   txt(fig, 0.58, 0.25, "6 维时还有转动：非对角元让纯力带出转动", 15, fade(t, 15.0), RED);
   txt(fig, 0.58, 0.195, "（见「力 ≠ 运动」：棍子和机械臂都是这样）", 13, fade(t, 15.0), "#666666");
-  if (t < 4) {
-    caption(fig, "一维时推箱子：力 = 质量 × 加速度。机械臂末端也满足同样的关系，\n" +
-      "只是“质量”变成了一个矩阵 $\\Lambda$，叫作末端质量矩阵（也叫操作空间惯量）。", fade(t, 0.3));
-  } else if (t < 15) {
-    caption(fig, `同样 1 N 的力沿不同方向推末端：有的方向“轻”（${fmt(light, 2)} kg），有的方向“重”（${fmt(heavy, 1)} kg），\n` +
-      "而且加速度（绿）不一定沿着力（红）的方向——这就是“质量是一个矩阵”的意思。");
-  } else {
-    caption(fig, "$\\Lambda$ 由各连杆的质量和雅可比算出来，并随姿态变化。在 6 维（平移 + 转动）里，\n" +
-      "它的非对角元把“推”和“转”耦合在一起：纯力也会带出转动。");
-  }
+  captions(fig, t, [
+    [0.3, "一维时推箱子：力 = 质量 × 加速度。机械臂末端也满足同样的关系，\n" +
+      "只是“质量”变成了一个矩阵 $\\Lambda$，叫作末端质量矩阵（也叫操作空间惯量）。"],
+    [4, `同样 1 N 的力沿不同方向推末端：有的方向“轻”（${fmt(light, 2)} kg），有的方向“重”（${fmt(heavy, 1)} kg），\n` +
+      "而且加速度（绿）不一定沿着力（红）的方向——这就是“质量是一个矩阵”的意思。"],
+    [15, "$\\Lambda$ 由各连杆的质量和雅可比算出来，并随姿态变化。在 6 维（平移 + 转动）里，\n" +
+      "它的非对角元把“推”和“转”耦合在一起：纯力也会带出转动。"],
+  ]);
 }
 
 /** 棍子的变量示意图：底部 x_T、倾角 θ、质心距 c */
@@ -91,11 +89,10 @@ export function lambda_energy(fig: Fig, t: number, T: number, part: string) {
     txt(fig, x + 0.10 + (c + 0.5) * 0.11, 0.30 - (row + 0.5) * 0.06, "$-mc$", 20, b, RED, { ha: "center" });
   }
   txt(fig, x + 0.36, 0.24, "← 耦合：平移 ↔ 转动", 16, fade(t, 14.0), RED);
-  if (t < 9) {
-    caption(fig, "同一份动能，用关节速度写，系数是 $M$；用末端速度写，系数就是 $\\Lambda$。\n" +
-      "所以 $\\Lambda$ 是“末端感受到的质量”。", fade(t, 0.3));
-  } else {
-    caption(fig, "用棍子算一个具体的 $\\Lambda$：把质心速度用底部速度和转速表示，展开动能，读出系数。\n" +
-      "（$m$ 是质量，$I_C$ 是绕质心的转动惯量，$c$ 是质心到底部的距离）");
-  }
+  captions(fig, t, [
+    [0.3, "同一份动能，用关节速度写，系数是 $M$；用末端速度写，系数就是 $\\Lambda$。\n" +
+      "所以 $\\Lambda$ 是“末端感受到的质量”。"],
+    [9, "用棍子算一个具体的 $\\Lambda$：把质心速度用底部速度和转速表示，展开动能，读出系数。\n" +
+      "（$m$ 是质量，$I_C$ 是绕质心的转动惯量，$c$ 是质心到底部的距离）"],
+  ]);
 }
