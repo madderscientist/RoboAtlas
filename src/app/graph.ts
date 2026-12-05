@@ -31,15 +31,18 @@ export class GraphView {
           style: {
             shape: "round-rectangle", label: "data(label)", "text-wrap": "wrap", "text-valign": "center", "text-halign": "center",
             "font-size": FONT_SIZE, "font-family": FONT, width: "data(w)", height: "data(h)",
-            padding: "14px", "background-color": "#fff", "border-width": 2, "border-color": "#1f77b4", color: "#222",
+            padding: "14px", "background-color": "#fff", "border-width": 1.5, "border-color": "#1f77b4", color: "#1e2633",
             "line-height": LINE_HEIGHT,
           },
         },
-        { selector: "node.done", style: { "border-color": "#2ca02c", "background-color": "#f1faf1" } },
-        { selector: "node:active, node.hover", style: { "background-color": "#e8f1fa", "overlay-opacity": 0 } },
+        { selector: "node.done", style: { "border-color": "#2ca02c", "background-color": "#e9f6e9" } },
+        { selector: "node:active, node.hover", style: { "background-color": "#e8f1f9", "border-width": 2, "overlay-opacity": 0 } },
         {
           selector: "edge",
-          style: { width: 2, "line-color": "#bbb", "target-arrow-color": "#bbb", "target-arrow-shape": "triangle", "curve-style": "bezier" },
+          style: {
+            width: 1.5, "line-color": "#c3cad3", "target-arrow-color": "#c3cad3", "target-arrow-shape": "triangle", "arrow-scale": 0.9,
+            "curve-style": "bezier",
+          },
         },
       ],
       layout: { name: "dagre", rankDir: "TB", nodeSep: 50, rankSep: 55, padding: 30 } as cytoscape.LayoutOptions,
@@ -56,7 +59,7 @@ export class GraphView {
     const order = this.cy.nodes().sort((a, b) => a.position("y") - b.position("y") || a.position("x") - b.position("x"));
     this.list.innerHTML = order.map((c) => {
       const n = this.atlas.get(c.id())!;
-      return `<li><a href="#/node/${n.id}" class="${visited.has(n.id) ? "done" : ""}">${n.title}</a>` +
+      return `<li class="${visited.has(n.id) ? "done" : ""}"><a href="#/node/${n.id}">${n.title}</a>` +
         `<span class="summary">${n.summary} · ${n.scenes.length} 段动画</span></li>`;
     }).join("");
     this.cy.resize();
