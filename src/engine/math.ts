@@ -7,6 +7,9 @@ export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.ma
 /** 从 start 秒开始、dur 秒内由 0 渐变到 1 */
 export const fade = (t: number, start: number, dur = 0.6) => clamp((t - start) / dur, 0, 1);
 export const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u, 0, 1));
+/** 最小加加速度插值 10u³ − 15u⁴ + 6u⁵ 及其对 u 的导数（u 超出 [0, 1] 时停在两端） */
+export const minJerk = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u ** 3 * (10 - 15 * u + 6 * u * u));
+export const minJerkRate = (u: number) => (u <= 0 || u >= 1 ? 0 : 30 * u * u * (1 - u) ** 2);
 export const deg = (r: number) => (r * 180) / Math.PI;
 export const rad = (d: number) => (d * Math.PI) / 180;
 export const linspace = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, k) => a + ((b - a) * k) / (n - 1));

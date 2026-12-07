@@ -50,6 +50,12 @@ export function matrix(fig: Fig, x: number, y: number, rows: string[][], colw: n
   }
 }
 
+/** 2×2 分块对角矩阵：对角放 a、b，两个交叉块画成 0（颜色 zero） */
+export function blockDiag(fig: Fig, x: number, y: number, a: string, b: string, colw: number, rowh: number, size: number, alpha: number, zero: Color = GREEN) {
+  matrix(fig, x, y, [[a, ""], ["", b]], colw, rowh, size, alpha);
+  for (const [i, j] of [[0, 1], [1, 0]]) txt(fig, x + (j + 0.5) * colw, y - (i + 0.5) * rowh, "$\\mathbf{0}$", size, alpha, zero, { ha: "center" });
+}
+
 /** 小坐标图：画左、下两条坐标轴和轴标签，返回数据坐标子图（不等比例、不裁剪） */
 export function chart(fig: Fig, rect: Vec, xlim: Vec, ylim: Vec, xlabel: string, ylabel: string, alpha = 1): Panel {
   const ax = fig.panel(rect, xlim, ylim, false);
