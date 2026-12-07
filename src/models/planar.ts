@@ -73,6 +73,12 @@ interface ChainOpts { alpha?: number; color?: Color; lw?: number; base?: boolean
 /** 基座：原点下方的三角形 */
 export const drawBase = (ax: Panel, alpha = 1) => ax.polygon([[-0.13, -0.11], [0.13, -0.11], [0, 0]], { fc: "#bbbbbb", ec: "#888888", alpha });
 
+/** 绕原点转动的单根杆（长 1） */
+export function drawRod(ax: Panel, th: number, color: Color, alpha = 1) {
+  ax.line([[0, 0], [Math.cos(th), Math.sin(th)]], { color, lw: 8, cap: "round", alpha });
+  ax.circle([0, 0], 0.06, { fc: "white", ec: color, lw: 2.5, alpha });
+}
+
 /** 画 N 连杆（base = false 时不画基座，用于残影） */
 export function drawChain(ax: Panel, L: Vec, q: Vec, o: ChainOpts = {}): Vec[] {
   const pts = fkN(L, q), alpha = o.alpha ?? 1, color = o.color ?? GRAY;

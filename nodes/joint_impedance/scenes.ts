@@ -1,10 +1,10 @@
 // 节点「关节空间阻抗控制」的场景动画：单关节的扭簧 + 阻尼器、多关节各配一套、对外像弹簧（推墙）
 import { BLUE, boxed, captions, chart, fmt, GREEN, header, ORANGE, PURPLE, RED, txt } from "@/engine/draw";
-import type { Color, Fig, Panel, Vec } from "@/engine/fig";
+import type { Color, Fig, Vec } from "@/engine/fig";
 import { clamp, deg, fade, inv2, matvec, mul, norm, simulate, transpose } from "@/engine/math";
 import { arm2Canvas, drawArm2, ik2, jac2, Q0 } from "@/models/arm2";
 import { damping, simulateImpedance } from "@/models/impedance";
-import { drawBase } from "@/models/planar";
+import { drawBase, drawRod } from "@/models/planar";
 
 /** 单根杆（均匀细杆 1 kg、长 1 m，绕端点的转动惯量 1/3）：刚度相同，三种阻尼比 */
 const I1 = 1 / 3, K1 = 4, TH0 = 0.2, THD = 1.4, T1 = 3, DT1 = 0.01;
@@ -14,11 +14,6 @@ const SPRING = CASES.map(([zeta]) => {
   return simulate((s) => [s[1], (K1 * (THD - s[0]) - d * s[1]) / I1], [TH0, 0], T1, DT1).map((x) => x[0]);
 });
 
-function link(ax: Panel, th: number, color: Color, alpha = 1) {
-  ax.line([[0, 0], [Math.cos(th), Math.sin(th)]], { color, lw: 8, cap: "round", alpha });
-  ax.circle([0, 0], 0.06, { fc: "white", ec: color, lw: 2.5, alpha });
-}
-
 export function jimp_spring(fig: Fig, t: number, T: number, part: string) {
   header(fig, part, "一个关节：扭簧 + 阻尼器");
   const time = T1 * clamp((t - 17.0) / 12.0, 0, 1), k = Math.round(time / DT1), go = fade(t, 17.0);
@@ -26,9 +21,9 @@ export function jimp_spring(fig: Fig, t: number, T: number, part: string) {
     const x0 = 0.03 + 0.175 * i;
     const ax = fig.panel([x0, 0.40, 0.165, 0.40], [-0.5, 1.1], [-0.15, 1.2]);
     drawBase(ax);
-    link(ax, THD, BLUE, 0.25 * fade(t, 1.0));
+    drawRod(ax, THD, BLUE, 0.25 * fade(t, 1.0));
     if (i === 0) ax.text(Math.cos(THD) + 0.08, Math.sin(THD) + 0.04, "目标 $\\theta_d$", { size: 14, color: BLUE, alpha: fade(t, 1.0) });
-    link(ax, SPRING[i][k], color);
+    drawRod(ax, SPRING[i][k], color);
     txt(fig, x0 + 0.0825, 0.37, `$\\zeta$ = ${zeta}　${name}`, 15, go, color, { ha: "center" });
   });
   const c = chart(fig, [0.06, 0.17, 0.46, 0.13], [0, T1], [0, 2.0], "时间 (s)", "关节角 $\\theta$（rad）", go);
