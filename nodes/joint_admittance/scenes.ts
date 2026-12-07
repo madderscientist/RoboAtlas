@@ -4,39 +4,11 @@ import type { Color, Fig, Panel, Vec } from "@/engine/fig";
 import { clamp, deg, fade, matvec, mul, norm, simulate, sub, transpose } from "@/engine/math";
 import { drawArm2, fk2, jac2, Q0 } from "@/models/arm2";
 import { drawBase, drawRod } from "@/models/planar";
-
-/** 单根杆同阻抗那一节（均匀细杆 1 kg、长 1 m）；虚拟惯量取得和真实的一样 */
-const I1 = 1 / 3, K1 = 4, D1 = 2 * Math.sqrt(K1 * I1), DT = 0.01;
-/** 位置环：很硬的 PD（临界阻尼），刚度是扭簧的 300 倍 */
-const KP = 1200, DP = 2 * Math.sqrt(KP * I1);
+import { block, DT, joint, wall } from "@/models/rod";
+import { hand, sensor } from "@/models/sensor";
 
 /** 手推：0.3–1.8 s，前后各 0.15 s 渐变 */
 const pulse = (t: number) => clamp((t - 0.3) / 0.15, 0, 1) * clamp((1.8 - t) / 0.15, 0, 1);
-
-type Mode = "position" | "admittance" | "impedance";
-
-/** 一个关节从 th0 静止出发，状态 [θ, θ̇, θ_c, θ̇_c, t]；ext 是外力矩，力传感器测的就是它 */
-function joint(mode: Mode, th0: number, thd: number, ext: (th: number, w: number, t: number) => number, T: number): Vec[] {
-  return simulate(([th, w, thc, wc, t]) => {
-    const e = ext(th, w, t);
-    const tau = mode === "impedance" ? K1 * (thd - th) - D1 * w : KP * (thc - th) - DP * w;
-    const acc = mode === "admittance" ? (e - D1 * wc - K1 * (thc - thd)) / I1 : 0;
-    return [w, (tau + e) / I1, wc, acc, 1];
-  }, [th0, 0, th0, 0, 0], T, DT);
-}
-
-/** 力传感器：贴在末端内侧的小方块 */
-function sensor(ax: Panel, tip: Vec, angle: number, alpha: number) {
-  const c = Math.cos(angle), s = Math.sin(angle), r = 0.045, x = -0.1;
-  ax.polygon([[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => [tip[0] + c * (x + u) - s * v, tip[1] + s * (x + u) + c * v]), { fc: PURPLE, alpha });
-}
-
-/** 手推的箭头：箭头尖顶在末端上 */
-function hand(ax: Panel, tip: Vec, vec: Vec, label: string) {
-  if (norm(vec) < 0.02) return;
-  ax.arrow(sub(tip, vec), vec, RED, { lw: 3, ms: 16 });
-  ax.text(tip[0] - vec[0] * 1.2, tip[1] - vec[1] * 1.2, label, { size: 15, color: RED, ha: "center", va: "center" });
-}
 
 /** 推的时间段画成浅灰底 */
 const pushBand = (c: Panel, ymax: number, alpha: number) => c.rect(0.3, 0, 1.5, ymax, { fc: "#f2f2f2", alpha });
@@ -135,19 +107,12 @@ export function adm_drag(fig: Fig, t: number, T: number, part: string) {
 
 /** 目标设在墙后：阻抗 · 硬墙、导纳 · 硬墙、导纳 · 软垫 */
 const TH0 = 0.3, TH_W = 0.9, TH_D = 1.4, T3 = 4;
-const wall = (kw: number, dw: number) => (th: number, w: number) => (th > TH_W ? -Math.max(0, kw * (th - TH_W) + dw * w) : 0);
 const CONTACT = ([
-  ["impedance", wall(2000, 10), "阻抗 · 硬墙", GREEN, 11.0, false],
-  ["admittance", wall(2000, 10), "导纳 · 硬墙", RED, 11.0, false],
-  ["admittance", wall(20, 2), "导纳 · 软垫", ORANGE, 32.0, true],
+  ["impedance", wall(TH_W, 2000, 10), "阻抗 · 硬墙", GREEN, 11.0, false],
+  ["admittance", wall(TH_W, 2000, 10), "导纳 · 硬墙", RED, 11.0, false],
+  ["admittance", wall(TH_W, 20, 2), "导纳 · 软垫", ORANGE, 32.0, true],
 ] as const).map(([mode, ext, name, color, start, soft]): [number[], string, Color, number, boolean] =>
   [joint(mode, TH0, TH_D, ext, T3).map((s) => s[0]), name, color, start, soft]);
-
-/** 杆旁的挡块：贴杆那一面转到 face，背面在 back，厚 w（偏开半个杆宽） */
-function block(ax: Panel, face: number, back: number, w: number, fc: Color, ec: Color) {
-  const at = (a: number, r: number, o: number): Vec => [r * Math.cos(a) - o * Math.sin(a), r * Math.sin(a) + o * Math.cos(a)];
-  ax.polygon([at(face, 0.15, 0.04), at(face, 1.1, 0.04), at(back, 1.1, 0.04 + w), at(back, 0.15, 0.04 + w)], { fc, ec, lw: 1 });
-}
 
 const TABLE = [
   ["测", "运动 $q$、$\\dot q$", "力 $F$"],

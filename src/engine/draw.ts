@@ -59,6 +59,16 @@ export function chart(fig: Fig, rect: Vec, xlim: Vec, ylim: Vec, xlabel: string,
   return ax;
 }
 
+const TAG_COLORS: Record<string, Color> = { 问题: RED, 新问题: RED, 后果: RED, 原因: ORANGE, 想法: PURPLE, 做法: GRAY, 解法: GREEN, 效果: BLUE, 代价: GRAY };
+
+/** 一行带彩色小标签的字：「问题」「原因」「解法」「效果」…… */
+export function tagged(fig: Fig, x: number, y: number, tag: string, s: string, size: number, alpha: number, color: Color = "k") {
+  if (alpha <= 0) return;
+  const c = TAG_COLORS[tag] ?? GRAY;
+  fig.text(x, y, tag, { size: size - 2, alpha, color: "#fff", va: "center", weight: "bold", box: { fc: c, ec: c, lw: 1, pad: 0.25 } });
+  fig.text(x + 0.00109 * (size - 2) * (tag.length + 0.5) + 0.01, y, s, { size, alpha, color, va: "center" });
+}
+
 /** 带边框的重点公式 */
 export function boxed(fig: Fig, x: number, y: number, s: string, size: number, color: Color, alpha: number) {
   if (alpha > 0) fig.text(x, y, s, { size, alpha, color, va: "center", box: { fc: "#fff", ec: color, lw: 2, pad: 0.4 } });
