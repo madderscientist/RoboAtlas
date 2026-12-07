@@ -127,10 +127,8 @@ async function route() {
     return;
   }
   try {
-    const [scenes, baked] = await Promise.all([atlas.scenes(node), atlas.voice(node)]);
+    const scenes = await atlas.scenes(node);
     if (ticket !== routeTicket) return;
-    voice.useBaked(baked);
-    fillVoices();
     fig.resize();
     player.load(node, scenes);
     if (userGesture) player.play();

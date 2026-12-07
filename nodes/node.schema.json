@@ -35,7 +35,7 @@
               "additionalProperties": false,
               "properties": {
                 "at": { "type": "number", "minimum": 0, "description": "场景内第几秒开始念" },
-                "text": { "type": "string", "minLength": 1, "description": "台词；也是字幕和预录配音的查表键" }
+                "text": { "type": "string", "minLength": 1, "description": "台词，也是字幕" }
               }
             }
           }

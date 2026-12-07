@@ -121,7 +121,7 @@ export class Player {
   play() {
     if (this.finished || this.time >= this.total) this.seek(0);
     this.playing = true;
-    if (!this.voice.resume(this.speed)) this.voiceAtTime();
+    if (!this.voice.resume()) this.voiceAtTime();
     this.ui.state(this);
   }
 
@@ -149,7 +149,6 @@ export class Player {
 
   setSpeed(speed: number) {
     this.speed = speed;
-    this.voice.setRate(speed);
   }
 
   private tick(now: number) {

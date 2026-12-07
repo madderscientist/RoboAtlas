@@ -30,7 +30,6 @@ nodes/
   <id>/            一个节点一个目录
     node.json      标题、图上标签、简介、前置节点、场景（时长 + 台词）
     scenes.ts      场景动画
-    voice/         可选：预录配音
 tests/             Vitest 测试
 tools/             生成数据的脚本
 ```
@@ -88,9 +87,7 @@ export function jacobian(fig: Fig, t: number, T: number, part: string) {
 
 ## 配音
 
-播放时优先用预录配音；没有预录的台词（比如刚改过的）用浏览器朗读（Web Speech API），配音下拉框里可以换声音或静音。
-
-预录配音放在 `nodes/<id>/voice/`：`manifest.json` 以台词原文为键，值为 `{ "file": "xxx.mp3", "duration": 秒 }`。台词一改，对不上的句子会自动退回浏览器朗读。
+台词用浏览器朗读（Web Speech API），配音下拉框里可以换声音或静音。
 
 ## 数据
 

@@ -1,7 +1,6 @@
 // 节点的发现与加载。每个节点是 nodes/<id>/ 一个目录：
 //   node.json  —— 标题、图上标签、摘要、前置节点（requires）、场景列表（时长 + 台词），格式见 nodes/node.schema.json
 //   scenes.ts  —— 每个场景导出一个同名函数（类型 Scene）
-//   voice/     —— 可选：预录配音 manifest.json（台词文本 → {file, duration}）和 mp3
 // 新增节点只需新建目录；概念图的边完全由各节点的 requires 决定。
 import type { Fig } from "@/engine/fig";
 
@@ -39,18 +38,8 @@ export interface AtlasNode extends NodeSpec {
 export type Scene = (fig: Fig, t: number, duration: number, title: string) => void;
 export type SceneModule = Record<string, Scene>;
 
-export interface BakedLine {
-  url: string;
-  duration: number;
-}
-type VoiceManifest = Record<string, { file: string; duration: number }>;
-
 const specs = import.meta.glob<NodeSpec>("../../nodes/*/node.json", { eager: true, import: "default" });
 const sceneModules = import.meta.glob<SceneModule>("../../nodes/*/scenes.ts");
-const voiceManifests = import.meta.glob<VoiceManifest>("../../nodes/*/voice/manifest.json", { import: "default" });
-const voiceFiles = import.meta.glob<string>("../../nodes/*/voice/*.mp3", { eager: true, query: "?url", import: "default" });
-
-const dir = (id: string) => `../../nodes/${id}`;
 
 export class Atlas {
   readonly nodes: AtlasNode[];
@@ -79,23 +68,11 @@ export class Atlas {
 
   /** 按需加载场景代码，并检查 node.json 里的每个场景都有对应函数 */
   async scenes(node: AtlasNode): Promise<SceneModule> {
-    const load = sceneModules[`${dir(node.id)}/scenes.ts`];
+    const load = sceneModules[`../../nodes/${node.id}/scenes.ts`];
     if (!load) throw new Error(`缺少 nodes/${node.id}/scenes.ts`);
     const module = await load();
     const missing = node.scenes.filter((s) => typeof module[s.id] !== "function").map((s) => s.id);
     if (missing.length) throw new Error(`nodes/${node.id}/scenes.ts 缺少场景函数：${missing.join(", ")}`);
     return module;
-  }
-
-  /** 节点的预录配音：台词文本 → 音频地址和时长；没有预录时为空 */
-  async voice(node: AtlasNode): Promise<Map<string, BakedLine>> {
-    const load = voiceManifests[`${dir(node.id)}/voice/manifest.json`];
-    const manifest = load ? await load() : {};
-    const lines = new Map<string, BakedLine>();
-    for (const [text, { file, duration }] of Object.entries(manifest)) {
-      const url = voiceFiles[`${dir(node.id)}/voice/${file}`];
-      if (url) lines.set(text, { url, duration });
-    }
-    return lines;
   }
 }
